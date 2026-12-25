@@ -436,7 +436,7 @@ body.hadith-open .stage {
 }
 
 /* في الليلي: حجاب أعمق، والورقة تبقى فاتحة كما هي */
-body[data-theme='c'] .sheet {
+body[data-theme='night'] .sheet {
   background: rgba(6, 8, 14, 0.62);
 }
 
@@ -701,7 +701,7 @@ body[data-theme='c'] .sheet {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 5rem);
+  bottom: calc(env(safe-area-inset-bottom) + 6.9rem);
   transform: translateX(-50%) translateY(6px);
   padding: 0.55rem 1.1rem;
   font-family: var(--font);
@@ -720,7 +720,7 @@ body[data-theme='c'] .sheet {
   transform: translateX(-50%) translateY(0);
 }
 
-body[data-theme='c'] .toast {
+body[data-theme='night'] .toast {
   color: #141a26;
   background: rgba(242, 236, 225, 0.95);
 }
