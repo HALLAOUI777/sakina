@@ -20,7 +20,8 @@
 <meta name="twitter:description" content="١٣ ذكراً صحيحاً، بلا أحاديث ضعيفة. تعمل بلا إنترنت.">
 <meta name="twitter:image" content="https://hallaoui777.github.io/sakina/icons/icon-512.png">
 <meta name="twitter:image:alt" content="أيقونة تطبيق سكينة">
-<meta name="theme-color" content="#d5d6d1">
+<meta name="theme-color" content="#e6eef7">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="سكينة">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -32,11 +33,18 @@
 <body data-mode="morning">
 
 <main id="door" class="screen door">
+  <div class="door-switches">
+    <button id="theme" class="switch" type="button" aria-label="تغيير المظهر">تلقائي</button>
+    <button id="digits" class="switch" type="button" dir="ltr" aria-label="شكل الأرقام">٠١٢</button>
+  </div>
   <div class="door-inner">
-    <h1 id="door-title" class="door-title">أذكار الصباح</h1>
-    <p id="door-count" class="door-count">٠ من ١٢</p>
-    <button id="start" class="start" type="button">ابدأ</button>
-    <button id="mode-switch" class="mode-switch" type="button">إلى أذكار المساء</button>
+    <div class="glass-card door-card">
+      <h1 id="door-title" class="door-title">أذكار الصباح</h1>
+      <p id="door-count" class="door-count">٠ من ١٢</p>
+      <button id="start" class="start" type="button">ابدأ</button>
+      <button id="resume" class="resume" type="button" hidden>أكمل من حيث توقفت</button>
+      <button id="mode-switch" class="mode-switch" type="button">إلى أذكار المساء</button>
+    </div>
   </div>
   <button id="share-door" class="door-share" type="button">شارك التطبيق</button>
 </main>
@@ -48,7 +56,9 @@
   </div>
   <div id="dots" class="dots" aria-hidden="true"></div>
   <div class="stage">
-    <p id="dhikr" class="dhikr" tabindex="0"></p>
+    <div class="glass-card dhikr-card">
+      <p id="dhikr" class="dhikr" tabindex="0"></p>
+    </div>
   </div>
   <div class="ring-wrap">
     <svg class="ring" viewBox="0 0 64 64" aria-hidden="true">
@@ -61,19 +71,6 @@
   <button id="fs-down" class="font-btn" type="button" dir="ltr" aria-label="تصغير الخط">أ−</button>
   <button id="fs-up" class="font-btn" type="button" dir="ltr" aria-label="تكبير الخط">أ+</button>
 </main>
-
-<div id="book" class="book" hidden>
-  <div class="book-page" role="dialog" aria-modal="true" aria-label="صفحة من الكتاب">
-    <p id="book-text" class="book-text"></p>
-    <hr class="rule">
-    <div class="source">
-      <p class="src-line src-main" id="book-chapter"></p>
-      <p class="src-line src-hadith" id="book-ref"></p>
-      <p class="src-line src-link" id="book-link" dir="ltr"></p>
-    </div>
-  </div>
-  <p class="sheet-hint">اضغط خارج الصفحة للعودة</p>
-</div>
 
 <div id="sheet" class="sheet" hidden>
   <div class="paper" role="dialog" aria-modal="true" aria-label="المصدر">
@@ -91,6 +88,19 @@
     </div>
   </div>
   <p class="sheet-hint">اضغط خارج الورقة للعودة</p>
+</div>
+
+<div id="book" class="book" hidden>
+  <div class="book-page" role="dialog" aria-modal="true" aria-label="صفحة من الكتاب">
+    <p id="book-text" class="book-text"></p>
+    <hr class="rule">
+    <div class="source">
+      <p class="src-line src-main" id="book-chapter"></p>
+      <p class="src-line src-hadith" id="book-ref"></p>
+      <p class="src-line src-link" id="book-link" dir="ltr"></p>
+    </div>
+  </div>
+  <p class="sheet-hint">اضغط خارج الصفحة للعودة</p>
 </div>
 
 <script src="assets/data.js"></script>
