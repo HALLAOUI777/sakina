@@ -458,7 +458,8 @@
     var rem = remainingOf(item);
     var frac = item.count > 1 ? rem / item.count : rem > 0 ? 1 : 0;
     el.ringArc.style.strokeDashoffset = String(C * (1 - frac));
-    el.remaining.textContent = ar(rem);
+    /* ٠ في العربية الهندية نقطة، فتقرأ كحلقة فارغة: نضع علامة صح عند الإتمام */
+    el.remaining.textContent = rem > 0 ? ar(rem) : '✓';
   }
 
   function go(delta) {
