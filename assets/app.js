@@ -465,6 +465,7 @@
     el.book.hidden = false;
     bookOpen = true;
     ignoreOutsideBook = true;
+    body.classList.add('book-open');
     requestAnimationFrame(function () {
       el.book.classList.add('is-open');
     });
@@ -473,6 +474,7 @@
   function closeBook() {
     if (!bookOpen) return;
     bookOpen = false;
+    body.classList.remove('book-open');
     el.book.classList.remove('is-open');
     setTimeout(function () {
       if (!bookOpen) el.book.hidden = true;
