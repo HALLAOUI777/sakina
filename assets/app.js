@@ -52,6 +52,10 @@
   }
   body.dataset.mode = mode;
 
+  /* لون شريط النظام يتبع الوضع: رمادي النهار أو أخضر الليل */
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', mode === 'morning' ? '#d5d6d1' : '#0a1310');
+
   var KEY = 'sakina.v1';
   var state = loadState();
 
@@ -302,6 +306,8 @@
 
   /* ---------- ورقة المصدر ---------- */
 
+  var ignoreOutside = false;
+
   function openSheet(instant) {
     var items = list();
     var item = items[index];
@@ -324,6 +330,8 @@
     if (!el.sheet.hidden && sheetOpen) return;
     el.sheet.hidden = false;
     sheetOpen = true;
+    /* اللمسة التي فتحت الورقة قد تنتهي على الورقة نفسها؛ لا نعدّها ضغطة إغلاق */
+    ignoreOutside = true;
     body.classList.add('sheet-open');
     if (instant) {
       el.sheet.classList.add('is-instant');
@@ -361,18 +369,23 @@
      أثناء اللمسة، فيلغي المتصفح اللمسة ولا يولّد click، فيبدو كأن الضغط لا يستجيب.
      لذلك نُغلق عند pointerup (الفأرة) وعند touchend (اللمس)، ونتجاهل الورقة نفسها. */
   function onOutsideTap(e) {
-    if (!sheetOpen) return;
+    if (!sheetOpen || ignoreOutside) return;
     var t = e.target;
     if (t && t.closest && t.closest('.paper')) return;
     dismissSheet();
   }
 
+  /* أوّل ضغطة جديدة على الورقة تُلغي استثناء اللمسة التي فتحتها */
+  el.sheet.addEventListener('pointerdown', function () {
+    ignoreOutside = false;
+  });
+  el.sheet.addEventListener('touchstart', function () {
+    ignoreOutside = false;
+  });
+
   el.sheet.addEventListener('pointerup', onOutsideTap);
   el.sheet.addEventListener('touchend', onOutsideTap);
-
-  el.sheet.addEventListener('click', function (e) {
-    if (e.target === el.sheet || e.target.classList.contains('sheet-hint')) dismissSheet();
-  });
+  el.sheet.addEventListener('click', onOutsideTap);
 
   /* ---------- اللمس ---------- */
 
