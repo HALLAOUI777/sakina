@@ -308,7 +308,7 @@ body[data-theme='night'] {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 2.6rem 0.2rem 0.7rem;
+  padding: 2.6rem 0.2rem 1.8rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -322,8 +322,9 @@ body[data-theme='night'] {
 
 /* حين يطول النص ويُفتح التخريج، الظلّ أسفل البطاقة يقول إنّها تُمرَّر */
 body.hadith-open .stage {
-  -webkit-mask-image: linear-gradient(to bottom, #000 88%, rgba(0, 0, 0, 0.15) 100%);
-  mask-image: linear-gradient(to bottom, #000 88%, rgba(0, 0, 0, 0.15) 100%);
+  padding-top: 1.05rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), rgba(0, 0, 0, 0.04) 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), rgba(0, 0, 0, 0.04) 100%);
 }
 
 .dhikr {
@@ -718,6 +719,11 @@ body[data-theme='night'] .sheet {
 .toast.is-on {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+body.hadith-open .toast {
+  bottom: auto;
+  top: calc(env(safe-area-inset-top) + 5.5rem);
 }
 
 body[data-theme='night'] .toast {
@@ -1221,8 +1227,8 @@ body[data-theme='night'] .ic-moon {
 }
 
 .hadith-panel {
-  margin-top: 0.5rem;
-  padding: 0.65rem 0.85rem;
+  margin-top: 0.42rem;
+  padding: 0.5rem 0.8rem 0.55rem;
   text-align: center;
   background: var(--glass);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
