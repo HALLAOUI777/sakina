@@ -27,12 +27,23 @@
     sheetVirtueRef: document.getElementById('sheet-virtue-ref'),
     shareDoor: document.getElementById('share-door'),
     fsDown: document.getElementById('fs-down'),
-    fsUp: document.getElementById('fs-up')
+    fsUp: document.getElementById('fs-up'),
+    dots: document.getElementById('dots'),
+    modeSwitch: document.getElementById('mode-switch'),
+    ringWrap: document.querySelector('.ring-wrap'),
+    ringCharge: document.getElementById('ring-charge'),
+    book: document.getElementById('book'),
+    bookText: document.getElementById('book-text'),
+    bookChapter: document.getElementById('book-chapter'),
+    bookRef: document.getElementById('book-ref'),
+    bookLink: document.getElementById('book-link')
   };
 
   var R = 27;
   var C = 2 * Math.PI * R;
   el.ringArc.style.strokeDasharray = String(C);
+  el.ringCharge.style.strokeDasharray = String(C);
+  el.ringCharge.style.strokeDashoffset = String(C);
 
   function ar(n) {
     return String(n).replace(/[0-9]/g, function (d) {
@@ -220,6 +231,44 @@
     var items = list();
     el.doorTitle.textContent = mode === 'morning' ? 'أذكار الصباح' : 'أذكار المساء';
     el.doorCount.textContent = ar(m().done.length) + ' من ' + ar(items.length);
+    el.modeSwitch.textContent = mode === 'morning' ? 'إلى أذكار المساء' : 'إلى أذكار الصباح';
+  }
+
+  /* نقط التقدّم: واحدة لكل ذكر، تمتلئ بما أُتمّ اليوم */
+  function renderDots() {
+    var items = list();
+    var done = m().done;
+    if (el.dots.childNodes.length !== items.length) {
+      el.dots.textContent = '';
+      for (var i = 0; i < items.length; i++) {
+        var d = document.createElement('span');
+        d.className = 'dot';
+        el.dots.appendChild(d);
+      }
+    }
+    for (var j = 0; j < items.length; j++) {
+      var node = el.dots.childNodes[j];
+      if (!node) continue;
+      var isDone = done.indexOf(items[j].id) >= 0;
+      node.classList.toggle('is-done', isDone);
+      node.classList.toggle('is-now', j === index && !isDone);
+    }
+  }
+
+  function setMode(next) {
+    if (next === mode) return;
+    mode = next;
+    body.dataset.mode = mode;
+    if (themeMeta) themeMeta.setAttribute('content', mode === 'morning' ? '#d5d6d1' : '#0a1310');
+    try {
+      var q = new URLSearchParams(location.search);
+      q.set('mode', mode);
+      history.replaceState(null, '', location.pathname + '?' + q.toString() + '#door');
+    } catch (e) {}
+    el.book.hidden = true;
+    closeSheet(true);
+    index = 0;
+    render();
   }
 
   function renderPath() {
@@ -237,6 +286,7 @@
     el.dhikr.classList.toggle('long', text.length > 250);
     el.pos.textContent = ar(index + 1) + ' من ' + ar(items.length);
     paintRing(item);
+    renderDots();
   }
 
   function paintRing(item) {
@@ -273,6 +323,7 @@
   }
 
   function goDoor() {
+    closeBook();
     setHash('door');
     el.door.hidden = false;
     el.path.hidden = true;
@@ -283,6 +334,9 @@
   /* ---------- العدّ ---------- */
 
   function countTap() {
+    try {
+      if (navigator.vibrate) navigator.vibrate(12);
+    } catch (e) {}
     var items = list();
     var item = items[index];
     if (!item) return;
@@ -387,6 +441,90 @@
   el.sheet.addEventListener('touchend', onOutsideTap);
   el.sheet.addEventListener('click', onOutsideTap);
 
+  /* ---------- بطاقة الكتاب: ضغط طويل على العدّاد ---------- */
+
+  var bookOpen = false;
+  var ignoreOutsideBook = false;
+  var chargeTimer = null;
+  var ringHold = false;
+  var chargeDone = false;
+  var lastBook = -1;
+  var CHARGE_MS = 2400;
+
+  function openBook() {
+    var duas = (window.SAKINA_DUAS && window.SAKINA_DUAS.items) || [];
+    if (!duas.length) return;
+    var i = Math.floor(Math.random() * duas.length);
+    if (duas.length > 1 && i === lastBook) i = (i + 1) % duas.length;
+    lastBook = i;
+    var d = duas[i];
+    el.bookText.textContent = d.text;
+    el.bookChapter.textContent = '«حصن المسلم» — ' + d.chapter;
+    el.bookRef.textContent = 'المرجع: ' + d.ref;
+    el.bookLink.textContent = d.url.replace('https://', '');
+    el.book.hidden = false;
+    bookOpen = true;
+    ignoreOutsideBook = true;
+    requestAnimationFrame(function () {
+      el.book.classList.add('is-open');
+    });
+  }
+
+  function closeBook() {
+    if (!bookOpen) return;
+    bookOpen = false;
+    el.book.classList.remove('is-open');
+    setTimeout(function () {
+      if (!bookOpen) el.book.hidden = true;
+    }, 280);
+  }
+
+  function onBookTap(e) {
+    if (!bookOpen || ignoreOutsideBook) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('.book-page')) return;
+    closeBook();
+  }
+
+  el.book.addEventListener('pointerdown', function () {
+    ignoreOutsideBook = false;
+  });
+  el.book.addEventListener('touchstart', function () {
+    ignoreOutsideBook = false;
+  });
+  el.book.addEventListener('pointerup', onBookTap);
+  el.book.addEventListener('touchend', onBookTap);
+  el.book.addEventListener('click', onBookTap);
+
+  function startCharge() {
+    ringHold = true;
+    chargeDone = false;
+    el.ringCharge.style.transition = 'none';
+    el.ringCharge.style.strokeDashoffset = String(C);
+    el.ringWrap.classList.add('is-charging');
+    requestAnimationFrame(function () {
+      el.ringCharge.style.transition = 'stroke-dashoffset ' + CHARGE_MS + 'ms linear, opacity 200ms ease';
+      el.ringCharge.style.strokeDashoffset = '0';
+    });
+    chargeTimer = setTimeout(function () {
+      chargeTimer = null;
+      chargeDone = true;
+      try {
+        if (navigator.vibrate) navigator.vibrate([16, 40, 16]);
+      } catch (e) {}
+      openBook();
+    }, CHARGE_MS);
+  }
+
+  function stopCharge() {
+    clearTimeout(chargeTimer);
+    chargeTimer = null;
+    ringHold = false;
+    el.ringWrap.classList.remove('is-charging');
+    el.ringCharge.style.transition = 'none';
+    el.ringCharge.style.strokeDashoffset = String(C);
+  }
+
   /* ---------- اللمس ---------- */
 
   var pressTimer = null;
@@ -396,13 +534,19 @@
   var startY = 0;
 
   el.path.addEventListener('pointerdown', function (e) {
-    if (sheetOpen) return;
+    if (sheetOpen || bookOpen) return;
     if (e.target.closest && e.target.closest('.font-btn')) return;
+    el.path.classList.add('is-pressed');
     longPressed = false;
     moved = false;
     startX = e.clientX;
     startY = e.clientY;
     clearTimeout(pressTimer);
+    pressTimer = null;
+    if (e.target.closest && e.target.closest('.ring-wrap')) {
+      startCharge();
+      return;
+    }
     pressTimer = setTimeout(function () {
       longPressed = true;
       openSheet();
@@ -410,19 +554,25 @@
   });
 
   el.path.addEventListener('pointermove', function (e) {
-    if (!pressTimer) return;
     if (Math.abs(e.clientX - startX) > 12 || Math.abs(e.clientY - startY) > 12) {
-      clearTimeout(pressTimer);
-      pressTimer = null;
-      moved = true;
+      if (ringHold) stopCharge();
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+        moved = true;
+      }
     }
   });
 
   el.path.addEventListener('pointerup', function (e) {
+    el.path.classList.remove('is-pressed');
+    var completed = chargeDone;
+    if (ringHold) stopCharge();
     clearTimeout(pressTimer);
     pressTimer = null;
-    if (sheetOpen) return;
+    if (sheetOpen || bookOpen) return;
     if (e.target.closest && e.target.closest('.font-btn')) return;
+    if (completed) return;
     var dx = e.clientX - startX;
     var dy = e.clientY - startY;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
@@ -435,6 +585,8 @@
   });
 
   el.path.addEventListener('pointercancel', function () {
+    el.path.classList.remove('is-pressed');
+    if (ringHold) stopCharge();
     clearTimeout(pressTimer);
     pressTimer = null;
   });
@@ -475,6 +627,10 @@
   el.toDoor.addEventListener('click', goDoor);
 
   el.shareDoor.addEventListener('click', shareApp);
+
+  el.modeSwitch.addEventListener('click', function () {
+    setMode(mode === 'morning' ? 'evening' : 'morning');
+  });
 
   el.fsDown.addEventListener('click', function () {
     if (fsStep > 0) {
