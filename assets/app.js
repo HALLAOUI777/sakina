@@ -30,6 +30,9 @@
     fsUp: document.getElementById('fs-up'),
     dots: document.getElementById('dots'),
     modeSwitch: document.getElementById('mode-switch'),
+    resume: document.getElementById('resume'),
+    theme: document.getElementById('theme'),
+    digits: document.getElementById('digits'),
     ringWrap: document.querySelector('.ring-wrap'),
     ringCharge: document.getElementById('ring-charge'),
     book: document.getElementById('book'),
@@ -45,10 +48,42 @@
   el.ringCharge.style.strokeDasharray = String(C);
   el.ringCharge.style.strokeDashoffset = String(C);
 
+  /* ---------- شكل الأرقام ----------
+     عربي-هندي (٠١٢) افتراضياً، أو لاتيني (012) باختيار المستخدم.
+     لا يمرّ عليه أي رابط ولا أي نص ذكر: التحويل يقع على الأعداد وحدها. */
+  var DIGITS_KEY = 'sakina.digits';
+  var digitsMode = 'ar';
+  try {
+    var savedDigits = localStorage.getItem(DIGITS_KEY);
+    if (savedDigits === 'latin' || savedDigits === 'ar') digitsMode = savedDigits;
+  } catch (e) {}
+  var urlDigits = params.get('digits');
+  if (urlDigits === 'latin' || urlDigits === 'ar') digitsMode = urlDigits;
+
+  var R = 27;
+  var C = 2 * Math.PI * R;
+  el.ringArc.style.strokeDasharray = String(C);
+
   function ar(n) {
-    return String(n).replace(/[0-9]/g, function (d) {
+    var str = String(n);
+    if (digitsMode === 'latin') return str;
+    return str.replace(/[0-9]/g, function (d) {
       return '٠١٢٣٤٥٦٧٨٩'[Number(d)];
     });
+  }
+
+  function digitsLabel() {
+    return digitsMode === 'latin' ? '012' : '٠١٢';
+  }
+
+  function applyDigits() {
+    if (el.digits) el.digits.textContent = digitsLabel();
+  }
+
+  function saveDigits() {
+    try {
+      localStorage.setItem(DIGITS_KEY, digitsMode);
+    } catch (e) {}
   }
 
   function todayKey() {
@@ -63,9 +98,127 @@
   }
   body.dataset.mode = mode;
 
-  /* لون شريط النظام يتبع الوضع: رمادي النهار أو أخضر الليل */
-  var themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) themeMeta.setAttribute('content', mode === 'morning' ? '#d5d6d1' : '#0a1310');
+  /* ---------- المظهر ----------
+     أ) زجاج صافٍ نهاراً — الافتراضي
+     ب) زجاج مصنفر — يختاره المستخدم ولا يُفرض
+     ج) زجاج داكن ليلي — تلقائياً بعد المغرب
+     «تلقائي» = أ نهاراً وج ليلاً. */
+  var THEME_KEY = 'sakina.theme';
+  var THEME_CYCLE = ['auto', 'a', 'b', 'c'];
+  var THEME_LABEL = { auto: 'تلقائي', a: 'نهار', b: 'مصنفر', c: 'ليلي' };
+  var THEME_COLOR = { a: '#f7f2e7', b: '#e7d9ef', c: '#0a0f1c' };
+  var themeChoice = 'auto';
+  try {
+    var savedTheme = localStorage.getItem(THEME_KEY);
+    if (THEME_CYCLE.indexOf(savedTheme) >= 0) themeChoice = savedTheme;
+  } catch (e) {}
+  var urlTheme = params.get('theme');
+  if (THEME_CYCLE.indexOf(urlTheme) >= 0) themeChoice = urlTheme;
+
+  /* غروب مراكش: حساب فلكي داخل الجهاز، بلا إنترنت وبلا إذن موقع. */
+  var LAT = 31.63;
+  var LON = -8.0;
+  var NIGHT_AFTER_SUNSET = 20 * 60 * 1000; /* عشرون دقيقة بعد الغروب */
+
+  function sunTimes(date) {
+    var rad = Math.PI / 180;
+    var dayMs = 86400000;
+    var J1970 = 2440588;
+    var J2000 = 2451545;
+    var lw = rad * -LON;
+    var phi = rad * LAT;
+    var e = rad * 23.4397;
+    var d = date.valueOf() / dayMs - 0.5 + J1970 - J2000;
+
+    function julianCycle(dd, lww) {
+      return Math.round(dd - 0.0009 - lww / (2 * Math.PI));
+    }
+    function approxTransit(Ht, lww, n) {
+      return 0.0009 + (Ht + lww) / (2 * Math.PI) + n;
+    }
+    function solarTransitJ(ds, M, L) {
+      return J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+    }
+    function solarMeanAnomaly(dd) {
+      return rad * (357.5291 + 0.98560028 * dd);
+    }
+    function eclipticLongitude(M) {
+      var C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+      var P = rad * 102.9372;
+      return M + C + P + Math.PI;
+    }
+    function declination(L) {
+      return Math.asin(Math.sin(e) * Math.sin(L));
+    }
+    function hourAngle(h, p2, dec) {
+      return Math.acos((Math.sin(h) - Math.sin(p2) * Math.sin(dec)) / (Math.cos(p2) * Math.cos(dec)));
+    }
+    function fromJulian(j) {
+      return new Date((j + 0.5 - J1970) * dayMs);
+    }
+
+    var n = julianCycle(d, lw);
+    var ds = approxTransit(0, lw, n);
+    var M = solarMeanAnomaly(ds);
+    var L = eclipticLongitude(M);
+    var dec = declination(L);
+    var Jnoon = solarTransitJ(ds, M, L);
+    var w = hourAngle(-0.833 * rad, phi, dec);
+    var Jset = solarTransitJ(approxTransit(w, lw, n), M, L);
+    var Jrise = Jnoon - (Jset - Jnoon);
+    return { rise: fromJulian(Jrise), set: fromJulian(Jset) };
+  }
+
+  function localMinutes() {
+    var d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
+
+  function isNight() {
+    try {
+      var t = sunTimes(new Date());
+      var set = t.set.getTime() + NIGHT_AFTER_SUNSET;
+      var rise = t.rise.getTime();
+      if (!isFinite(set) || !isFinite(rise)) throw new Error('bad');
+      var now = Date.now();
+      return now >= set || now < rise;
+    } catch (err) {
+      /* احتياط: ١٨:٣٠ وما بعدها ليلاً، وقبل الخامسة صباحاً ليلاً */
+      var m = localMinutes();
+      return m >= 18 * 60 + 30 || m < 5 * 60;
+    }
+  }
+
+  function resolvedTheme() {
+    if (themeChoice !== 'auto') return themeChoice;
+    return isNight() ? 'c' : 'a';
+  }
+
+  function applyTheme() {
+    var t = resolvedTheme();
+    body.dataset.theme = t;
+    if (el.theme) el.theme.textContent = THEME_LABEL[themeChoice];
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_COLOR[t]);
+  }
+
+  function saveTheme() {
+    try {
+      localStorage.setItem(THEME_KEY, themeChoice);
+    } catch (e) {}
+  }
+
+  applyTheme();
+  applyDigits();
+  /* إعادة الحساب مع كل فتح، وعند تجاوز الغروب أو منتصف الليل والشاشة مفتوحة */
+  window.setInterval(applyTheme, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) {
+      applyTheme();
+      if (!el.path.hidden) requestWakeLock();
+    }
+  });
+
 
   var KEY = 'sakina.v1';
   var state = loadState();
@@ -216,15 +369,55 @@
       closeSheet(true);
       el.door.hidden = false;
       el.path.hidden = true;
+      releaseWakeLock();
       renderDoor();
       return;
     }
     el.door.hidden = true;
     el.path.hidden = false;
+    requestWakeLock();
     renderPath();
     if (name === 'source') openSheet(firstRender);
     else closeSheet(true);
     firstRender = false;
+  }
+
+  /* آخر موضع فيه عمل: أوّل ذكر لم يكتمل */
+  function resumeIndex() {
+    var items = list();
+    for (var i = 0; i < items.length; i++) {
+      if (remainingOf(items[i]) > 0) return i;
+    }
+    return 0;
+  }
+
+  function hasProgress() {
+    var st = m();
+    return Object.keys(st.taps).length > 0 || st.done.length > 0;
+  }
+
+  /* إبقاء الشاشة مضاءة على المسار حيث يدعم المتصفح، وبصمت حيث لا يدعم */
+  var wakeLock = null;
+
+  function requestWakeLock() {
+    try {
+      if (!navigator.wakeLock || wakeLock) return;
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        lock.addEventListener('release', function () {
+          wakeLock = null;
+        });
+      }, function () {});
+    } catch (e) {}
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (wakeLock) {
+        wakeLock.release();
+        wakeLock = null;
+      }
+    } catch (e) {}
   }
 
   function renderDoor() {
@@ -232,6 +425,11 @@
     el.doorTitle.textContent = mode === 'morning' ? 'أذكار الصباح' : 'أذكار المساء';
     el.doorCount.textContent = ar(m().done.length) + ' من ' + ar(items.length);
     el.modeSwitch.textContent = mode === 'morning' ? 'إلى أذكار المساء' : 'إلى أذكار الصباح';
+    if (el.resume) {
+      var started = hasProgress();
+      var finished = m().done.length >= items.length;
+      el.resume.hidden = !started || finished;
+    }
   }
 
   /* نقط التقدّم: واحدة لكل ذكر، تمتلئ بما أُتمّ اليوم */
@@ -259,7 +457,7 @@
     if (next === mode) return;
     mode = next;
     body.dataset.mode = mode;
-    if (themeMeta) themeMeta.setAttribute('content', mode === 'morning' ? '#d5d6d1' : '#0a1310');
+    applyTheme();
     try {
       var q = new URLSearchParams(location.search);
       q.set('mode', mode);
@@ -647,6 +845,31 @@
       applyFs();
     }
   });
+
+  if (el.theme) {
+    el.theme.addEventListener('click', function () {
+      var i = THEME_CYCLE.indexOf(themeChoice);
+      themeChoice = THEME_CYCLE[(i + 1) % THEME_CYCLE.length];
+      saveTheme();
+      applyTheme();
+    });
+  }
+
+  if (el.digits) {
+    el.digits.addEventListener('click', function () {
+      digitsMode = digitsMode === 'latin' ? 'ar' : 'latin';
+      saveDigits();
+      applyDigits();
+      renderDoor();
+      renderPath();
+    });
+  }
+
+  if (el.resume) {
+    el.resume.addEventListener('click', function () {
+      goTo(resumeIndex());
+    });
+  }
 
   window.addEventListener('hashchange', render);
 
