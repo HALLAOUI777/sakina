@@ -539,6 +539,14 @@
 
   function collapseHadith() {
     hadithOpen = false;
+    if (copyTimer) {
+      clearTimeout(copyTimer);
+      copyTimer = null;
+    }
+    if (el.hadithCopy) {
+      el.hadithCopy.textContent = 'انسخ الحديث';
+      el.hadithCopy.classList.remove('is-done');
+    }
     body.classList.remove('hadith-open');
     if (el.hadithPanel) el.hadithPanel.hidden = true;
     if (el.hadithToggle) {
@@ -573,6 +581,8 @@
     collapseHadith();
   }
 
+  var copyTimer = null;
+
   function copyHadith() {
     var items = list();
     var item = items[index];
@@ -587,8 +597,16 @@
       lines.push(item.url);
     }
     var payload = lines.join('\n');
+    /* التأكيد على الزر نفسه: لا شيء يغطّي متن الذكر */
     var done = function () {
-      toast('تم نسخ الحديث');
+      if (!el.hadithCopy) return;
+      el.hadithCopy.textContent = '✓ تم النسخ';
+      el.hadithCopy.classList.add('is-done');
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () {
+        el.hadithCopy.textContent = 'انسخ الحديث';
+        el.hadithCopy.classList.remove('is-done');
+      }, 1600);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(payload).then(done).catch(function () {
