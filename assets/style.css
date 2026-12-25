@@ -34,6 +34,7 @@
   --ink: #1f312c;
   --ink-soft: #566a62;
   --ink-faint: #7d8b83;
+  --ink-link: #47564f;
   --paper: #f7f2e7;
   --paper-old: #f1e5cd;
   --paper-old-2: #e8d9bb;
@@ -114,6 +115,7 @@ body[data-theme='b'] {
   --ink: #1b2740;
   --ink-soft: #4d5b78;
   --ink-faint: #6d7a94;
+  --ink-link: #333f55;
   --line: rgba(27, 39, 64, 0.16);
   --bg: linear-gradient(160deg, #ccd9f2 0%, #e7d9ef 45%, #f8d9c4 100%);
   --blobs-a: radial-gradient(46% 36% at 16% 8%, rgba(104, 144, 226, 0.8), transparent 66%),
@@ -140,6 +142,7 @@ body[data-theme='c'] {
   --ink: #f2ece1;
   --ink-soft: #b9b3a8;
   --ink-faint: #8d8880;
+  --ink-link: #b0a99e;
   --line: rgba(255, 255, 255, 0.2);
   --bg: linear-gradient(172deg, #0a0f1c 0%, #101627 52%, #161a2b 100%);
   --blobs-a: radial-gradient(40% 32% at 20% 12%, rgba(52, 78, 140, 0.55), transparent 72%),
@@ -731,7 +734,7 @@ body.sheet-open .ring-wrap {
 .src-ref,
 .src-link,
 .src-label {
-  color: var(--ink-faint);
+  color: var(--ink-link, var(--ink-soft));
 }
 
 .rule {
