@@ -31,6 +31,11 @@
     dots: document.getElementById('dots'),
     modeSwitch: document.getElementById('mode-switch'),
     resume: document.getElementById('resume'),
+    end: document.getElementById('end'),
+    endLine: document.getElementById('end-line'),
+    shareEnd: document.getElementById('share-end'),
+    endOther: document.getElementById('end-other'),
+    endDoor: document.getElementById('end-door'),
     theme: document.getElementById('theme'),
     digits: document.getElementById('digits'),
     ringWrap: document.querySelector('.ring-wrap'),
@@ -39,7 +44,8 @@
     bookText: document.getElementById('book-text'),
     bookChapter: document.getElementById('book-chapter'),
     bookRef: document.getElementById('book-ref'),
-    bookLink: document.getElementById('book-link')
+    bookLink: document.getElementById('book-link'),
+    bookNote: document.getElementById('book-note')
   };
 
   var R = 27;
@@ -347,6 +353,7 @@
     var h = location.hash.replace(/^#\/?/, '');
     var parts = h.split('/');
     var items = list();
+    if (parts[0] === 'end') return 'end';
     if (parts[0] === 'path' || parts[0] === 'source') {
       var n = parseInt(parts[1], 10);
       index = isNaN(n) ? 0 : Math.min(Math.max(n, 0), Math.max(items.length - 1, 0));
@@ -369,11 +376,24 @@
       closeSheet(true);
       el.door.hidden = false;
       el.path.hidden = true;
+      el.end.hidden = true;
       releaseWakeLock();
       renderDoor();
       return;
     }
+    if (name === 'end') {
+      closeSheet(true);
+      closeBook();
+      releaseWakeLock();
+      el.door.hidden = true;
+      el.path.hidden = true;
+      el.end.hidden = false;
+      el.endLine.textContent = mode === 'morning' ? 'تمّت أذكار الصباح' : 'تمّت أذكار المساء';
+      el.endOther.textContent = mode === 'morning' ? 'إلى أذكار المساء' : 'إلى أذكار الصباح';
+      return;
+    }
     el.door.hidden = true;
+    el.end.hidden = true;
     el.path.hidden = false;
     requestWakeLock();
     renderPath();
@@ -418,6 +438,18 @@
         wakeLock = null;
       }
     } catch (e) {}
+  }
+
+  function showEnd() {
+    closeBook();
+    closeSheet(true);
+    releaseWakeLock();
+    setHash('end');
+    el.door.hidden = true;
+    el.path.hidden = true;
+    el.end.hidden = false;
+    el.endLine.textContent = mode === 'morning' ? 'تمّت أذكار الصباح' : 'تمّت أذكار المساء';
+    el.endOther.textContent = mode === 'morning' ? 'إلى أذكار المساء' : 'إلى أذكار الصباح';
   }
 
   function renderDoor() {
@@ -525,6 +557,7 @@
     setHash('door');
     el.door.hidden = false;
     el.path.hidden = true;
+    el.end.hidden = true;
     closeSheet(true);
     renderDoor();
   }
@@ -546,7 +579,7 @@
       paintRing(item);
       advanceTimer = setTimeout(function () {
         advanceTimer = null;
-        if (index >= items.length - 1) goDoor();
+        if (index >= items.length - 1) showEnd();
         else go(1);
       }, 560);
     } else {
@@ -657,9 +690,16 @@
     lastBook = i;
     var d = duas[i];
     el.bookText.textContent = d.text;
-    el.bookChapter.textContent = '«حصن المسلم» — ' + d.chapter;
+    el.bookChapter.textContent = '«' + (d.src || 'حصن المسلم') + '» — ' + d.chapter;
     el.bookRef.textContent = 'المرجع: ' + d.ref;
     el.bookLink.textContent = d.url.replace('https://', '');
+    if (d.note) {
+      el.bookNote.textContent = d.note;
+      el.bookNote.hidden = false;
+    } else {
+      el.bookNote.textContent = '';
+      el.bookNote.hidden = true;
+    }
     el.book.hidden = false;
     bookOpen = true;
     ignoreOutsideBook = true;
@@ -827,6 +867,12 @@
   el.toDoor.addEventListener('click', goDoor);
 
   el.shareDoor.addEventListener('click', shareApp);
+  el.shareEnd.addEventListener('click', shareApp);
+  el.endDoor.addEventListener('click', goDoor);
+  el.endOther.addEventListener('click', function () {
+    setMode(mode === 'morning' ? 'evening' : 'morning');
+    goDoor();
+  });
 
   el.modeSwitch.addEventListener('click', function () {
     setMode(mode === 'morning' ? 'evening' : 'morning');
