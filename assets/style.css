@@ -30,63 +30,25 @@
 
 :root {
   --fs: 1;
-  /* لوحة النهار: رمادي هادئ، مائل قليلاً للدفء، وليس أبيض */
-  --ink: #1f2a25;
-  --ink-soft: #46534c;
-  --ink-faint: #525d56;
-  --paper: #d5d6d1;
-  --card: #cdcec9;
-  --card-2: #c3c4bf;
-  --card-glow: rgba(255, 255, 255, 0.5);
-  --card-grain: rgba(96, 92, 74, 0.05);
-  --card-ink: #232a26;
-  --card-ink-soft: #3f4742;
-  --card-ink-faint: #4f5048;
-  --card-line: rgba(60, 62, 52, 0.32);
-  --dim: rgba(28, 32, 30, 0.42);
-  --toast-bg: rgba(31, 38, 34, 0.93);
-  --toast-ink: #edeae0;
-  --press: rgba(31, 42, 37, 0.07);
-  --pressed: #cfd0cb;
-  --glass: rgba(240, 240, 235, 0.62);
-  --glass-solid: rgba(238, 238, 233, 0.97);
-  --glass-line: rgba(255, 255, 255, 0.62);
-  --glass-top: rgba(255, 255, 255, 0.75);
-  --glass-sheen: radial-gradient(120% 62% at 50% 0%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 62%);
-  --line: rgba(31, 42, 37, 0.16);
-  --ring: rgba(31, 42, 37, 0.22);
-  --ring-live: #3f6152;
+  /* ألوان النهار — نسخة الزجاج الصافي (أ) */
+  --ink: #1f312c;
+  --ink-soft: #566a62;
+  --ink-faint: #7d8b83;
+  --paper: #f7f2e7;
+  --paper-old: #f1e5cd;
+  --paper-old-2: #e8d9bb;
+  --line: rgba(35, 50, 44, 0.18);
+  --ring: rgba(255, 255, 255, 0.62);
+  --ring-live: #4a6b5c;
+  --glass: rgba(255, 255, 255, 0.34);
+  --glass-line: rgba(255, 255, 255, 0.6);
+  --glass-top: rgba(255, 255, 255, 0.78);
+  --glass-shadow: 0 18px 46px rgba(46, 70, 92, 0.12);
+  --btn: rgba(255, 255, 255, 0.42);
+  --btn-line: rgba(255, 255, 255, 0.72);
+  --bg: linear-gradient(168deg, #dbe9f6 0%, #e8efec 42%, #f7efdf 100%);
   --font: 'NotoNaskh', 'Noto Naskh Arabic', 'Amiri', serif;
   --font-display: 'Amiri', 'Noto Naskh Arabic', serif;
-}
-
-/* لوحة الليل: أخضر غامق يميل إلى السواد، ونصّ فاتح، والدفء يبقى في وهج الباب */
-body[data-mode='evening'] {
-  --ink: #ece7d9;
-  --ink-soft: #b6c1b6;
-  --ink-faint: #86948a;
-  --paper: #0a1310;
-  --card: #131f19;
-  --card-2: #0d1712;
-  --card-glow: rgba(236, 231, 217, 0.05);
-  --card-grain: rgba(236, 231, 217, 0.028);
-  --card-ink: #ece7d9;
-  --card-ink-soft: #c2cbbf;
-  --card-ink-faint: #93a096;
-  --card-line: rgba(236, 231, 217, 0.26);
-  --dim: rgba(3, 7, 5, 0.64);
-  --toast-bg: rgba(236, 231, 217, 0.95);
-  --toast-ink: #101a14;
-  --press: rgba(236, 231, 217, 0.1);
-  --pressed: #0d1813;
-  --glass: rgba(20, 34, 28, 0.56);
-  --glass-solid: rgba(17, 29, 24, 0.96);
-  --glass-line: rgba(236, 231, 217, 0.16);
-  --glass-top: rgba(236, 231, 217, 0.12);
-  --glass-sheen: radial-gradient(120% 62% at 50% 0%, rgba(236, 231, 217, 0.09) 0%, rgba(236, 231, 217, 0) 62%);
-  --line: rgba(236, 231, 217, 0.16);
-  --ring: rgba(236, 231, 217, 0.2);
-  --ring-live: #7fae93;
 }
 
 * {
@@ -102,7 +64,8 @@ body {
   margin: 0;
   font-family: var(--font);
   color: var(--ink);
-  background: var(--paper);
+  background: var(--bg);
+  background-attachment: fixed;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -112,8 +75,93 @@ body {
   -webkit-user-select: none;
 }
 
+/* طبقتان ناعمتان خلف كل الشاشات: هي ما يظهر عبر الزجاج */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::before {
+  background: var(--blobs-a);
+  filter: blur(var(--blur-a, 30px));
+}
+
+body::after {
+  background: var(--blobs-b);
+  filter: blur(var(--blur-b, 46px));
+}
+
+/* أ) زجاج صافٍ فوق تدرّج فاتح */
+body[data-theme='a'] {
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-line: rgba(255, 255, 255, 0.85);
+  --glass-top: rgba(255, 255, 255, 0.95);
+  --card-radius: 34px;
+  --card-shadow: drop-shadow(0 16px 28px rgba(60, 80, 120, 0.32));
+  --dim: rgba(28, 34, 48, 0.4);
+  --blobs-a: radial-gradient(38% 30% at 22% 14%, rgba(126, 174, 219, 0.55), transparent 70%),
+    radial-gradient(34% 26% at 84% 80%, rgba(240, 190, 140, 0.5), transparent 72%);
+  --blobs-b: radial-gradient(30% 22% at 68% 34%, rgba(198, 214, 236, 0.55), transparent 74%);
+}
+
+/* ب) زجاج مصنفر بطبقات وعمق */
+body[data-theme='b'] {
+  --dim: rgba(30, 36, 52, 0.42);
+  --ink: #1b2740;
+  --ink-soft: #4d5b78;
+  --ink-faint: #6d7a94;
+  --line: rgba(27, 39, 64, 0.16);
+  --bg: linear-gradient(160deg, #ccd9f2 0%, #e7d9ef 45%, #f8d9c4 100%);
+  --blobs-a: radial-gradient(46% 36% at 16% 8%, rgba(104, 144, 226, 0.8), transparent 66%),
+    radial-gradient(44% 32% at 92% 88%, rgba(249, 166, 112, 0.75), transparent 68%);
+  --blobs-b: radial-gradient(40% 30% at 78% 22%, rgba(184, 138, 238, 0.62), transparent 68%),
+    radial-gradient(30% 24% at 28% 72%, rgba(112, 208, 186, 0.55), transparent 70%);
+  --blur-a: 18px;
+  --blur-b: 30px;
+  --glass: rgba(255, 255, 255, 0.42);
+  --glass-line: rgba(255, 255, 255, 0.75);
+  --glass-top: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 26px 60px rgba(44, 58, 96, 0.18), 0 2px 6px rgba(44, 58, 96, 0.06);
+  --btn: rgba(255, 255, 255, 0.5);
+  --btn-line: rgba(255, 255, 255, 0.85);
+  --ring: rgba(255, 255, 255, 0.7);
+  --ring-live: #3f5c96;
+  --card-radius: 34px;
+  --card-shadow: drop-shadow(0 16px 28px rgba(44, 58, 96, 0.42));
+}
+
+/* ج) زجاج داكن ليلي */
+body[data-theme='c'] {
+  --dim: rgba(4, 6, 12, 0.62);
+  --ink: #f2ece1;
+  --ink-soft: #b9b3a8;
+  --ink-faint: #8d8880;
+  --line: rgba(255, 255, 255, 0.2);
+  --bg: linear-gradient(172deg, #0a0f1c 0%, #101627 52%, #161a2b 100%);
+  --blobs-a: radial-gradient(40% 32% at 20% 12%, rgba(52, 78, 140, 0.55), transparent 72%),
+    radial-gradient(38% 30% at 82% 86%, rgba(120, 66, 40, 0.5), transparent 74%);
+  --blobs-b: radial-gradient(30% 24% at 66% 46%, rgba(30, 86, 92, 0.42), transparent 76%);
+  --blur-a: 24px;
+  --blur-b: 38px;
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --glass-top: rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --btn: rgba(255, 255, 255, 0.13);
+  --btn-line: rgba(255, 255, 255, 0.26);
+  --ring: rgba(255, 255, 255, 0.16);
+  --ring-live: #e8c79c;
+  --card-radius: 34px;
+  --card-shadow: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.75));
+}
+
 .screen {
   position: fixed;
+  z-index: 1;
   inset: 0;
   display: flex;
   flex-direction: column;
@@ -137,17 +185,26 @@ body {
   padding: calc(env(safe-area-inset-top) + 2rem) 1.6rem calc(env(safe-area-inset-bottom) + 2.4rem);
 }
 
-body[data-mode='morning'] .door {
-  background:
-    radial-gradient(125% 78% at 50% -10%, #e3e3de 0%, #d9dad5 30%, #cbccc6 64%, #c1c2bc 100%);
-  color: #1f2a25;
+/* كرت الزجاج: لا كرت في (أ)، وكرت مصنفر في (ب) و(ج) */
+.glass-card {
+  display: contents;
 }
 
-body[data-mode='evening'] .door {
-  background:
-    radial-gradient(92% 56% at 50% 112%, rgba(201, 126, 66, 0.5) 0%, rgba(146, 84, 44, 0.26) 30%, rgba(10, 19, 16, 0) 64%),
-    radial-gradient(120% 82% at 50% -18%, #17302a 0%, #102019 40%, #0a1310 70%, #050a08 100%);
-  color: #f1ede0;
+body:not([data-theme='a']) .door-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 21rem;
+  padding: 2.4rem 1.6rem 2.6rem;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--card-radius, 30px);
+  box-shadow: inset 0 1px 0 var(--glass-top);
+  filter: var(--card-shadow, none);
 }
 
 .door-inner {
@@ -187,36 +244,30 @@ body[data-mode='evening'] .door {
 }
 
 .start {
-  margin-top: clamp(2.6rem, 13vh, 5.5rem);
+  margin-top: clamp(2.4rem, 12vh, 5rem);
   padding: 0.95rem 3.4rem;
   font-family: var(--font);
   font-size: clamp(1.25rem, 5vw, 1.45rem);
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
+  color: var(--ink);
+  background: var(--btn);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--btn-line);
   border-radius: 999px;
-  opacity: 0.9;
+  box-shadow: 0 10px 30px rgba(46, 70, 92, 0.1), inset 0 1px 0 var(--glass-top);
   cursor: pointer;
-  transition: opacity 200ms ease, transform 200ms ease, background 200ms ease;
-}
-
-.start:hover {
-  opacity: 1;
+  transition: transform 200ms ease, background 200ms ease;
 }
 
 .start:active {
   transform: scale(0.98);
-  background: rgba(255, 255, 255, 0.12);
-}
-
-body[data-mode='morning'] .start:active {
-  background: rgba(30, 49, 44, 0.06);
+  background: var(--glass-line);
 }
 
 /* ---------- المسار ---------- */
 
 .path {
-  background: var(--paper);
+  background: none;
   padding: calc(env(safe-area-inset-top) + 0.9rem) 1.5rem calc(env(safe-area-inset-bottom) + 1.4rem);
 }
 
@@ -252,18 +303,18 @@ body[data-mode='morning'] .start:active {
 .stage {
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 0.6rem 0.2rem 5.6rem;
+  padding: 2.6rem 0.2rem 6.2rem;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .dhikr {
-  margin: 0;
+  margin: auto 0;
   max-width: 33rem;
   font-size: calc(clamp(1.45rem, 5.9vw, 2rem) * var(--fs));
-  line-height: 2.05;
+  line-height: 2.3;
   text-align: center;
   color: var(--ink);
   outline: none;
@@ -277,7 +328,22 @@ body[data-mode='morning'] .start:active {
 
 .dhikr.long {
   font-size: calc(clamp(1.28rem, 5vw, 1.7rem) * var(--fs));
-  line-height: 2;
+  line-height: 2.2;
+}
+
+body:not([data-theme='a']) .dhikr-card {
+  display: block;
+  margin: auto 0;
+  width: 100%;
+  max-width: 33rem;
+  padding: 1.9rem 1.4rem;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--card-radius, 30px);
+  box-shadow: inset 0 1px 0 var(--glass-top);
+  filter: var(--card-shadow, none);
 }
 
 .ring-wrap {
@@ -334,7 +400,7 @@ body[data-mode='morning'] .start:active {
   align-items: center;
   justify-content: center;
   padding: max(1rem, env(safe-area-inset-top)) 1.1rem max(1.6rem, env(safe-area-inset-bottom));
-  background: var(--dim);
+  background: var(--dim, rgba(24, 28, 25, 0.42));
   opacity: 0;
   transition: opacity 260ms ease;
   z-index: 20;
@@ -348,8 +414,14 @@ body[data-mode='morning'] .start:active {
   opacity: 1;
 }
 
+/* في الليلي: حجاب أعمق، والورقة تبقى فاتحة كما هي */
+body[data-theme='c'] .sheet {
+  background: rgba(6, 8, 14, 0.62);
+}
+
 .paper {
   position: relative;
+  display: block;
   width: 100%;
   max-width: 30rem;
   max-height: min(80vh, 46rem);
@@ -357,12 +429,12 @@ body[data-mode='morning'] .start:active {
   overscroll-behavior: contain;
   padding: 2rem 1.55rem 2.2rem;
   background-color: var(--glass);
-  background-image: var(--glass-sheen);
   -webkit-backdrop-filter: blur(22px) saturate(1.18);
   backdrop-filter: blur(22px) saturate(1.18);
   border: 1px solid var(--glass-line);
-  border-radius: 2.6rem;
-  box-shadow: 0 26px 60px rgba(8, 14, 11, 0.3), inset 0 1px 0 var(--glass-top);
+  border-radius: var(--card-radius, 30px);
+  box-shadow: inset 0 1px 0 var(--glass-top);
+  filter: var(--card-shadow, none);
   transform: translateY(12px) scale(0.985);
   transition: transform 340ms cubic-bezier(0.22, 0.8, 0.3, 1);
 }
@@ -374,26 +446,26 @@ body[data-mode='morning'] .start:active {
 .sheet-text {
   margin: 0;
   font-size: calc(clamp(1.4rem, 5.6vw, 1.9rem) * var(--fs));
-  line-height: 2;
-  color: var(--card-ink);
+  line-height: 2.15;
+  color: #2c2a22;
   text-align: center;
 }
 
 .sheet-text.long {
   font-size: calc(clamp(1.2rem, 4.7vw, 1.5rem) * var(--fs));
-  line-height: 1.95;
+  line-height: 2.1;
 }
 
 .rule {
   margin: 1.7rem auto;
   width: 3.2rem;
   border: 0;
-  border-top: 1px solid var(--card-line);
+  border-top: 1px solid rgba(90, 74, 44, 0.4);
 }
 
 .source {
   text-align: center;
-  color: var(--card-ink-soft);
+  color: #4d4634;
 }
 
 .src-line {
@@ -404,13 +476,13 @@ body[data-mode='morning'] .start:active {
 
 .src-main {
   font-size: 1rem;
-  color: var(--card-ink);
+  color: #3c3627;
 }
 
 .src-hadith {
   font-size: 0.98rem;
   line-height: 1.8;
-  color: var(--card-ink);
+  color: #3c3627;
 }
 
 .src-ref,
@@ -418,7 +490,7 @@ body[data-mode='morning'] .start:active {
   font-family: 'Times New Roman', serif;
   font-size: 0.86rem;
   letter-spacing: 0.02em;
-  color: var(--card-ink-faint);
+  color: #6a5f45;
   direction: ltr;
   unicode-bidi: embed;
   word-break: break-word;
@@ -428,26 +500,22 @@ body[data-mode='morning'] .start:active {
   margin: 1.5rem 0 0.35rem;
   font-size: 0.82rem;
   letter-spacing: 0.18em;
-  color: var(--card-ink-faint);
+  color: #7b6d4d;
 }
 
 .src-virtue {
   margin: 0;
   font-size: calc(1.08rem * var(--fs));
   line-height: 1.95;
-  color: var(--card-ink);
+  color: #3b3527;
 }
 
 .sheet-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
-  margin: 0;
-  padding: 0.4rem 0;
+  margin: auto 0 0;
+  padding: 1.5rem 0 0.2rem;
   text-align: center;
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.85rem;
+  color: #7b6d4d;
   letter-spacing: 0.04em;
 }
 
@@ -465,6 +533,38 @@ body[data-mode='morning'] .start:active {
   transition: none !important;
 }
 
+/* ---------- مبدّل المظهر ---------- */
+
+.door-switches {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 1rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.45rem;
+  z-index: 2;
+}
+
+.switch {
+  padding: 0.32rem 0.9rem;
+  font-family: var(--font);
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: var(--btn);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--btn-line);
+  border-radius: 999px;
+  opacity: 0.8;
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+
+.switch:active {
+  opacity: 1;
+}
+
 /* ---------- مشاركة ---------- */
 
 .door-share {
@@ -476,10 +576,10 @@ body[data-mode='morning'] .start:active {
   font-family: var(--font);
   font-size: 0.98rem;
   letter-spacing: 0.02em;
-  color: inherit;
+  color: var(--ink-soft);
   background: none;
   border: 0;
-  opacity: 0.72;
+  opacity: 0.9;
   cursor: pointer;
 }
 
@@ -501,14 +601,17 @@ body[data-mode='morning'] .start:active {
   font-size: 1.05rem;
   line-height: 1;
   color: var(--ink-soft);
-  background: transparent;
-  border: 1px solid var(--line);
+  background: var(--btn);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--btn-line);
   border-radius: 50%;
+  box-shadow: inset 0 1px 0 var(--glass-top);
   cursor: pointer;
 }
 
 .font-btn:active {
-  background: var(--press);
+  background: var(--glass-line);
 }
 
 .font-btn[disabled] {
@@ -523,6 +626,55 @@ body[data-mode='morning'] .start:active {
   left: 1.05rem;
 }
 
+/* ---------- نهاية المسار ---------- */
+
+.end {
+  align-items: center;
+  justify-content: center;
+  background: none;
+  padding: calc(env(safe-area-inset-top) + 2rem) 1.6rem calc(env(safe-area-inset-bottom) + 2rem);
+}
+
+.end-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+  animation: rise 700ms ease both;
+}
+
+.end-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 8vw, 2.6rem);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.share-pill {
+  padding: 0.8rem 2.2rem;
+  font-family: var(--font);
+  font-size: 1.05rem;
+  color: var(--ink);
+  background: var(--btn);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--btn-line);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--glass-top);
+  cursor: pointer;
+}
+
+.share-pill:active {
+  background: var(--glass-line);
+}
+
+.end-door {
+  color: var(--ink-faint);
+}
+
 /* ---------- إشعار قصير ---------- */
 
 .toast {
@@ -533,8 +685,8 @@ body[data-mode='morning'] .start:active {
   padding: 0.55rem 1.1rem;
   font-family: var(--font);
   font-size: 0.95rem;
-  color: var(--toast-ink);
-  background: var(--toast-bg);
+  color: #f7f2e7;
+  background: rgba(35, 50, 44, 0.93);
   border-radius: 999px;
   opacity: 0;
   pointer-events: none;
@@ -547,82 +699,56 @@ body[data-mode='morning'] .start:active {
   transform: translateX(-50%) translateY(0);
 }
 
-body.sheet-open .font-btn {
+body[data-theme='c'] .toast {
+  color: #141a26;
+  background: rgba(242, 236, 225, 0.95);
+}
+
+body.sheet-open .font-btn,
+body.sheet-open .ring-wrap {
   opacity: 0;
   pointer-events: none;
 }
 
 
-/* ---------- نقط التقدّم ---------- */
+/* ---------- ورقة المصدر وبطاقة الدعاء: نصّ على الزجاج ---------- */
 
-.dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.42rem;
-  justify-content: center;
-  padding: 0.15rem 0 0.35rem;
-  direction: rtl;
+.sheet-text,
+.book-text {
+  color: var(--ink);
 }
 
-.dot {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--ring);
-  transition: background 240ms ease, transform 240ms ease;
+.source {
+  color: var(--ink-soft);
 }
 
-.dot.is-done {
-  background: var(--ring-live);
-  transform: scale(1.15);
+.src-main,
+.src-hadith,
+.src-virtue {
+  color: var(--ink);
 }
 
-.dot.is-now {
-  box-shadow: inset 0 0 0 1.4px var(--ring-live);
+.src-ref,
+.src-link,
+.src-label {
+  color: var(--ink-faint);
 }
 
-/* ---------- تبديل الصباح والمساء ---------- */
-
-.mode-switch {
-  margin-top: 1.5rem;
-  padding: 0.45rem 1rem;
-  font-family: var(--font);
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-  color: inherit;
-  background: none;
-  border: 0;
-  opacity: 0.6;
-  cursor: pointer;
+.rule {
+  border-top: 1px solid var(--line);
 }
 
-.mode-switch:active {
-  opacity: 0.95;
-}
-
-/* ---------- ضغطة العدّ ---------- */
-
-.path {
-  transition: background 170ms ease;
-}
-
-.path.is-pressed {
-  background: var(--pressed);
-}
-
-/* ---------- حلقة الامتلاء أثناء الضغط الطويل ---------- */
-
-.ring-charge {
-  fill: none;
-  stroke: var(--ring-live);
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  opacity: 0;
-  transition: stroke-dashoffset 2.4s linear, opacity 200ms ease;
-}
-
-.ring-wrap.is-charging .ring-charge {
-  opacity: 0.5;
+.sheet-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
+  margin: 0;
+  padding: 0.4rem 0;
+  text-align: center;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 /* ---------- بطاقة الكتاب ---------- */
@@ -634,7 +760,7 @@ body.sheet-open .font-btn {
   align-items: center;
   justify-content: center;
   padding: max(1rem, env(safe-area-inset-top)) 1.1rem max(1.6rem, env(safe-area-inset-bottom));
-  background: var(--dim);
+  background: var(--dim, rgba(24, 28, 25, 0.42));
   opacity: 0;
   transition: opacity 260ms ease;
   z-index: 22;
@@ -657,12 +783,12 @@ body.sheet-open .font-btn {
   overscroll-behavior: contain;
   padding: 2.1rem 1.6rem 2.3rem;
   background-color: var(--glass);
-  background-image: var(--glass-sheen);
   -webkit-backdrop-filter: blur(22px) saturate(1.18);
   backdrop-filter: blur(22px) saturate(1.18);
   border: 1px solid var(--glass-line);
-  border-radius: 2.6rem;
-  box-shadow: 0 26px 60px rgba(8, 14, 11, 0.32), inset 0 1px 0 var(--glass-top);
+  border-radius: var(--card-radius, 30px);
+  box-shadow: inset 0 1px 0 var(--glass-top);
+  filter: var(--card-shadow, none);
   transform: translateY(12px) scale(0.985);
   transition: transform 340ms cubic-bezier(0.22, 0.8, 0.3, 1);
 }
@@ -675,19 +801,99 @@ body.sheet-open .font-btn {
   margin: 0;
   font-family: var(--font);
   font-size: calc(clamp(1.32rem, 5.2vw, 1.78rem) * var(--fs));
-  line-height: 2.05;
+  line-height: 2.1;
   text-align: center;
-  color: var(--card-ink);
 }
 
+/* ---------- نقط التقدّم ---------- */
 
-/* بلا ضباب: لون شبه معتم من نفس العائلة */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .paper,
-  .book-page {
-    background-color: var(--glass-solid);
-    background-image: none;
-  }
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  justify-content: center;
+  padding: 0.1rem 0 0.35rem;
+  direction: rtl;
+  transition: opacity 200ms ease;
+}
+
+.dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--ring);
+  transition: background 240ms ease, transform 240ms ease;
+}
+
+.dot.is-done {
+  background: var(--ring-live);
+  transform: scale(1.15);
+}
+
+.dot.is-now {
+  box-shadow: inset 0 0 0 1.4px var(--ring-live);
+}
+
+/* ---------- تبديل الصباح والمساء ---------- */
+
+.mode-switch {
+  margin-top: 1.1rem;
+  padding: 0.45rem 1rem;
+  font-family: var(--font);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: inherit;
+  background: none;
+  border: 0;
+  opacity: 0.62;
+  cursor: pointer;
+}
+
+.mode-switch:active {
+  opacity: 0.95;
+}
+
+/* ---------- أكمل من حيث توقفت ---------- */
+
+.resume {
+  margin-top: 1rem;
+  padding: 0.6rem 1.5rem;
+  font-family: var(--font);
+  font-size: 1rem;
+  color: inherit;
+  background: var(--btn, rgba(255, 255, 255, 0.5));
+  border: 1px solid var(--btn-line, rgba(255, 255, 255, 0.85));
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.resume[hidden] {
+  display: none;
+}
+
+/* ---------- ضغطة العدّ ---------- */
+
+.path {
+  transition: background-color 170ms ease;
+}
+
+.path.is-pressed .stage .dhikr-card {
+  background: var(--btn, rgba(255, 255, 255, 0.5));
+}
+
+/* ---------- حلقة الامتلاء ---------- */
+
+.ring-charge {
+  fill: none;
+  stroke: var(--ring-live);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: stroke-dashoffset 2.4s linear, opacity 200ms ease;
+}
+
+.ring-wrap.is-charging .ring-charge {
+  opacity: 0.55;
 }
 
 body.sheet-open .dots,
@@ -697,6 +903,9 @@ body.book-open .font-btn {
   pointer-events: none;
 }
 
-.dots {
-  transition: opacity 200ms ease;
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .paper,
+  .book-page {
+    background-color: var(--glass-solid, rgba(245, 245, 242, 0.97));
+  }
 }
