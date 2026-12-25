@@ -709,7 +709,8 @@ body[data-theme='c'] .toast {
 }
 
 body.sheet-open .font-btn,
-body.sheet-open .ring-wrap {
+body.sheet-open .ring-wrap,
+body.book-open .ring-wrap {
   opacity: 0;
   pointer-events: none;
 }
