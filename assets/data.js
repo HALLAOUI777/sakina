@@ -1,7 +1,7 @@
 /* Generated from sunnah.com/hisn (Hisn al-Muslim, ch. 27). Arabic text copied verbatim. */
 window.SAKINA_DATA = {
  "source": "Hisn al-Muslim (Fortress of the Muslim), chapter 27 — sunnah.com",
- "chapterUrl": "https://sunnah.com/hisn/27",
+ "chapterUrl": "https://sunnah.com/hisn#C27.00",
  "retrieved": "2026-12-25",
  "reviewed": "2026-12-25",
  "items": [
