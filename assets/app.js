@@ -45,7 +45,20 @@
     bookChapter: document.getElementById('book-chapter'),
     bookRef: document.getElementById('book-ref'),
     bookLink: document.getElementById('book-link'),
-    bookNote: document.getElementById('book-note')
+    bookNote: document.getElementById('book-note'),
+    setup: document.getElementById('setup'),
+    setupDone: document.getElementById('setup-done'),
+    hadithBlock: document.getElementById('hadith-block'),
+    hadithToggle: document.getElementById('hadith-toggle'),
+    hadithPanel: document.getElementById('hadith-panel'),
+    hadithSource: document.getElementById('hadith-source'),
+    hadithLine: document.getElementById('hadith-line'),
+    hadithGrade: document.getElementById('hadith-grade'),
+    hadithLink: document.getElementById('hadith-link'),
+    hadithVirtueWrap: document.getElementById('hadith-virtue-wrap'),
+    hadithVirtue: document.getElementById('hadith-virtue'),
+    hadithVirtueRef: document.getElementById('hadith-virtue-ref'),
+    hadithCopy: document.getElementById('hadith-copy')
   };
 
   var R = 27;
@@ -66,6 +79,10 @@
   var urlDigits = params.get('digits');
   if (urlDigits === 'latin' || urlDigits === 'ar') digitsMode = urlDigits;
 
+  var R = 27;
+  var C = 2 * Math.PI * R;
+  el.ringArc.style.strokeDasharray = String(C);
+
   function ar(n) {
     var str = String(n);
     if (digitsMode === 'latin') return str;
@@ -74,12 +91,19 @@
     });
   }
 
-  function digitsLabel() {
-    return digitsMode === 'latin' ? '012' : '٠١٢';
-  }
-
   function applyDigits() {
-    if (el.digits) el.digits.textContent = digitsLabel();
+    if (!el.digits) return;
+    var spans = el.digits.querySelectorAll('.dg');
+    for (var i = 0; i < spans.length; i++) {
+      var sp = spans[i];
+      if (sp.classList.contains('dg-slash')) continue;
+      var isAr = sp.classList.contains('dg-ar');
+      sp.classList.toggle('is-off', (digitsMode === 'ar') !== isAr);
+    }
+    el.digits.setAttribute(
+      'aria-label',
+      digitsMode === 'ar' ? 'الأرقام العربية، اضغط للاتينية' : 'الأرقام اللاتينية، اضغط للعربية'
+    );
   }
 
   function saveDigits() {
@@ -101,107 +125,28 @@
   body.dataset.mode = mode;
 
   /* ---------- المظهر ----------
-     أ) زجاج صافٍ نهاراً — الافتراضي
-     ب) زجاج مصنفر — يختاره المستخدم ولا يُفرض
-     ج) زجاج داكن ليلي — تلقائياً بعد المغرب
-     «تلقائي» = أ نهاراً وج ليلاً. */
+     مظهران فقط: نهاري (الستاني الفاتح) وليلي. المستخدم يختار أولهما في أول فتح،
+     وزرّ الشمس/القمر يبدّلهما بعد ذلك. لا «تلقائي» ولا حساب غروب. */
   var THEME_KEY = 'sakina.theme';
-  var THEME_CYCLE = ['auto', 'a', 'b', 'c'];
-  var THEME_LABEL = { auto: 'تلقائي', a: 'نهار', b: 'مصنفر', c: 'ليلي' };
-  var THEME_COLOR = { a: '#f7f2e7', b: '#e7d9ef', c: '#0a0f1c' };
-  var themeChoice = 'auto';
+  var THEMES = ['light', 'night'];
+  var THEME_COLOR = { light: '#e7d9ef', night: '#0a0f1c' };
+  var themeChoice = 'light';
   try {
     var savedTheme = localStorage.getItem(THEME_KEY);
-    if (THEME_CYCLE.indexOf(savedTheme) >= 0) themeChoice = savedTheme;
+    if (THEMES.indexOf(savedTheme) >= 0) themeChoice = savedTheme;
   } catch (e) {}
   var urlTheme = params.get('theme');
-  if (THEME_CYCLE.indexOf(urlTheme) >= 0) themeChoice = urlTheme;
-
-  /* غروب مراكش: حساب فلكي داخل الجهاز، بلا إنترنت وبلا إذن موقع. */
-  var LAT = 31.63;
-  var LON = -8.0;
-  var NIGHT_AFTER_SUNSET = 20 * 60 * 1000; /* عشرون دقيقة بعد الغروب */
-
-  function sunTimes(date) {
-    var rad = Math.PI / 180;
-    var dayMs = 86400000;
-    var J1970 = 2440588;
-    var J2000 = 2451545;
-    var lw = rad * -LON;
-    var phi = rad * LAT;
-    var e = rad * 23.4397;
-    var d = date.valueOf() / dayMs - 0.5 + J1970 - J2000;
-
-    function julianCycle(dd, lww) {
-      return Math.round(dd - 0.0009 - lww / (2 * Math.PI));
-    }
-    function approxTransit(Ht, lww, n) {
-      return 0.0009 + (Ht + lww) / (2 * Math.PI) + n;
-    }
-    function solarTransitJ(ds, M, L) {
-      return J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
-    }
-    function solarMeanAnomaly(dd) {
-      return rad * (357.5291 + 0.98560028 * dd);
-    }
-    function eclipticLongitude(M) {
-      var C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
-      var P = rad * 102.9372;
-      return M + C + P + Math.PI;
-    }
-    function declination(L) {
-      return Math.asin(Math.sin(e) * Math.sin(L));
-    }
-    function hourAngle(h, p2, dec) {
-      return Math.acos((Math.sin(h) - Math.sin(p2) * Math.sin(dec)) / (Math.cos(p2) * Math.cos(dec)));
-    }
-    function fromJulian(j) {
-      return new Date((j + 0.5 - J1970) * dayMs);
-    }
-
-    var n = julianCycle(d, lw);
-    var ds = approxTransit(0, lw, n);
-    var M = solarMeanAnomaly(ds);
-    var L = eclipticLongitude(M);
-    var dec = declination(L);
-    var Jnoon = solarTransitJ(ds, M, L);
-    var w = hourAngle(-0.833 * rad, phi, dec);
-    var Jset = solarTransitJ(approxTransit(w, lw, n), M, L);
-    var Jrise = Jnoon - (Jset - Jnoon);
-    return { rise: fromJulian(Jrise), set: fromJulian(Jset) };
-  }
-
-  function localMinutes() {
-    var d = new Date();
-    return d.getHours() * 60 + d.getMinutes();
-  }
-
-  function isNight() {
-    try {
-      var t = sunTimes(new Date());
-      var set = t.set.getTime() + NIGHT_AFTER_SUNSET;
-      var rise = t.rise.getTime();
-      if (!isFinite(set) || !isFinite(rise)) throw new Error('bad');
-      var now = Date.now();
-      return now >= set || now < rise;
-    } catch (err) {
-      /* احتياط: ١٨:٣٠ وما بعدها ليلاً، وقبل الخامسة صباحاً ليلاً */
-      var m = localMinutes();
-      return m >= 18 * 60 + 30 || m < 5 * 60;
-    }
-  }
-
-  function resolvedTheme() {
-    if (themeChoice !== 'auto') return themeChoice;
-    return isNight() ? 'c' : 'a';
-  }
+  if (urlTheme === 'light' || urlTheme === 'night') themeChoice = urlTheme;
 
   function applyTheme() {
-    var t = resolvedTheme();
-    body.dataset.theme = t;
-    if (el.theme) el.theme.textContent = THEME_LABEL[themeChoice];
+    body.dataset.theme = themeChoice;
+    if (el.theme) {
+      var label = themeChoice === 'night' ? 'الوضع النهاري' : 'الوضع الليلي';
+      el.theme.setAttribute('aria-label', label);
+      el.theme.setAttribute('title', label);
+    }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', THEME_COLOR[t]);
+    if (meta) meta.setAttribute('content', THEME_COLOR[themeChoice]);
   }
 
   function saveTheme() {
@@ -210,15 +155,8 @@
     } catch (e) {}
   }
 
-  applyTheme();
-  applyDigits();
-  /* إعادة الحساب مع كل فتح، وعند تجاوز الغروب أو منتصف الليل والشاشة مفتوحة */
-  window.setInterval(applyTheme, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) {
-      applyTheme();
-      if (!el.path.hidden) requestWakeLock();
-    }
+    if (!document.hidden && !el.path.hidden) requestWakeLock();
   });
 
 
@@ -513,6 +451,7 @@
     el.pos.textContent = ar(index + 1) + ' من ' + ar(items.length);
     paintRing(item);
     renderDots();
+    renderHadith(item);
   }
 
   function paintRing(item) {
@@ -583,6 +522,94 @@
       save();
       paintRing(item);
     }
+  }
+
+  /* ---------- تخريج الحديث أسفل الشاشة ----------
+     اسم المصدر مرّة واحدة، وسهم صغير. الضغط عليه (أو على الاسم) يفتح
+     التخريج والرابط تحته، والضغط ثانيةً يخفيه. لا يبقى مفتوحاً بعد التمرير. */
+  var hadithOpen = false;
+
+  function sourceName(h) {
+    if (!h) return '';
+    var book = h.book || '';
+    var nice = { 'مسند أحمد': 'مسند الإمام أحمد', 'صحيح مسلم': 'صحيح مسلم', 'صحيح البخاري': 'صحيح البخاري' };
+    return nice[book] || book;
+  }
+
+  function collapseHadith() {
+    hadithOpen = false;
+    body.classList.remove('hadith-open');
+    if (el.hadithPanel) el.hadithPanel.hidden = true;
+    if (el.hadithToggle) {
+      el.hadithToggle.setAttribute('aria-expanded', 'false');
+      el.hadithToggle.classList.remove('is-open');
+    }
+  }
+
+  function renderHadith(item) {
+    var h = item && item.hadith;
+    if (!el.hadithBlock) return;
+    if (!h) {
+      el.hadithBlock.hidden = true;
+      return;
+    }
+    el.hadithBlock.hidden = false;
+    el.hadithSource.textContent = sourceName(h);
+    el.hadithLine.textContent = 'الحديث ' + ar(h.num) + (h.hisnRef ? ' · ' + h.hisnRef : '');
+    el.hadithGrade.textContent = h.grade || '';
+    el.hadithGrade.hidden = !h.grade;
+    var links = [];
+    if (h.url) links.push(h.url.replace('https://', ''));
+    if (item.url) links.push(item.url.replace('https://', ''));
+    el.hadithLink.textContent = links.join(' · ');
+    if (item.virtue) {
+      el.hadithVirtueWrap.hidden = false;
+      el.hadithVirtue.textContent = item.virtue.text;
+      el.hadithVirtueRef.textContent = item.virtue.ref + ' · ' + item.virtue.url.replace('https://', '');
+    } else {
+      el.hadithVirtueWrap.hidden = true;
+    }
+    collapseHadith();
+  }
+
+  function copyHadith() {
+    var items = list();
+    var item = items[index];
+    if (!item) return;
+    var h = item.hadith;
+    var lines = [textOf(item), ''];
+    if (h) {
+      lines.push((sourceName(h) || '') + ' ' + ar(h.num));
+      if (h.grade) lines.push(h.grade);
+      if (h.url) lines.push(h.url);
+    } else if (item.url) {
+      lines.push(item.url);
+    }
+    var payload = lines.join('\n');
+    var done = function () {
+      toast('تم نسخ الحديث');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).then(done).catch(function () {
+        copyFallback(payload);
+        done();
+      });
+    } else {
+      copyFallback(payload);
+      done();
+    }
+  }
+
+  function toggleHadith() {
+    if (!el.hadithPanel) return;
+    hadithOpen = !hadithOpen;
+    el.hadithPanel.hidden = !hadithOpen;
+    el.hadithToggle.setAttribute('aria-expanded', hadithOpen ? 'true' : 'false');
+    el.hadithToggle.classList.toggle('is-open', hadithOpen);
+    body.classList.toggle('hadith-open', hadithOpen);
+    try {
+      if (navigator.vibrate) navigator.vibrate(8);
+    } catch (e) {}
   }
 
   /* ---------- ورقة المصدر ---------- */
@@ -768,16 +795,11 @@
   var moved = false;
   var startX = 0;
   var startY = 0;
-  var pressActive = false;
-  var gestureDone = false;
 
   el.path.addEventListener('pointerdown', function (e) {
-    gestureDone = false;
-    pressActive = false;
     if (sheetOpen || bookOpen) return;
     if (e.target.closest && e.target.closest('.font-btn')) return;
-    pressActive = true;
-    chargeDone = false;
+    if (e.target.closest && e.target.closest('.hadith-block')) return;
     el.path.classList.add('is-pressed');
     longPressed = false;
     moved = false;
@@ -787,12 +809,7 @@
     pressTimer = null;
     if (e.target.closest && e.target.closest('.ring-wrap')) {
       startCharge();
-      return;
     }
-    pressTimer = setTimeout(function () {
-      longPressed = true;
-      openSheet();
-    }, 520);
   });
 
   el.path.addEventListener('pointermove', function (e) {
@@ -806,42 +823,33 @@
     }
   });
 
-  /* نهاية اللمسة: من pointerup، أو من touchend حين يلغي المتصفح المؤشّر
-     (الإصبع ينزلق قليلاً فيعتبره المتصفح سحباً للصفحة فيُرسل pointercancel
-     بلا موقع، ثم touchend بالموقع الحقيقي). واحدة فقط تُحسب لكل لمسة. */
-  function finishGesture(x, y) {
-    if (gestureDone || !pressActive) return;
-    gestureDone = true;
-    pressActive = false;
+  el.path.addEventListener('pointerup', function (e) {
     el.path.classList.remove('is-pressed');
     var completed = chargeDone;
     if (ringHold) stopCharge();
     clearTimeout(pressTimer);
     pressTimer = null;
     if (sheetOpen || bookOpen) return;
+    if (e.target.closest && e.target.closest('.font-btn')) return;
     if (completed) return;
-    var dx = x - startX;
-    var dy = y - startY;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+    var dx = e.clientX - startX;
+    var dy = e.clientY - startY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.1) {
       if (dx < 0) go(1);
       else go(-1);
       return;
     }
-    if (longPressed || moved) return;
-    countTap();
-  }
-
-  el.path.addEventListener('pointerup', function (e) {
-    finishGesture(e.clientX, e.clientY);
-  });
-
-  el.path.addEventListener('touchend', function (e) {
-    var t = e.changedTouches && e.changedTouches[0];
-    if (t) finishGesture(t.clientX, t.clientY);
+    if (moved) return;
+    /* الزر الوحيد الذي يعدّ هو الحلقة. البطاقة تُظهر التخريج وتخفيه. */
+    if (e.target.closest && e.target.closest('.ring-wrap')) {
+      countTap();
+      return;
+    }
+    if (e.target.closest && e.target.closest('.hadith-block')) return;
+    toggleHadith();
   });
 
   el.path.addEventListener('pointercancel', function () {
-    /* لا نحسب هنا: الموقع غير معروف، وtouchend يأتي بعدها بالموقع الحقيقي */
     el.path.classList.remove('is-pressed');
     if (ringHold) stopCharge();
     clearTimeout(pressTimer);
@@ -911,11 +919,86 @@
 
   if (el.theme) {
     el.theme.addEventListener('click', function () {
-      var i = THEME_CYCLE.indexOf(themeChoice);
-      themeChoice = THEME_CYCLE[(i + 1) % THEME_CYCLE.length];
+      themeChoice = themeChoice === 'night' ? 'light' : 'night';
       saveTheme();
       applyTheme();
     });
+  }
+
+  if (el.hadithToggle) {
+    el.hadithToggle.addEventListener('click', toggleHadith);
+  }
+
+  if (el.hadithCopy) {
+    el.hadithCopy.addEventListener('click', copyHadith);
+  }
+
+  /* ---------- أول فتح: سؤال الوضع والأرقام ---------- */
+  var SETUP_KEY = 'sakina.setup';
+
+  function setupSeen() {
+    try {
+      return localStorage.getItem(SETUP_KEY) === '1';
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function paintSetup() {
+    var th = el.setup.querySelectorAll('#setup-theme .opt');
+    for (var i = 0; i < th.length; i++) {
+      th[i].classList.toggle('is-on', th[i].getAttribute('data-theme') === themeChoice);
+    }
+    var dg = el.setup.querySelectorAll('#setup-digits .opt');
+    for (var j = 0; j < dg.length; j++) {
+      dg[j].classList.toggle('is-on', dg[j].getAttribute('data-digits') === digitsMode);
+    }
+  }
+
+  function openSetup() {
+    if (!el.setup) return;
+    paintSetup();
+    el.setup.hidden = false;
+    requestAnimationFrame(function () {
+      el.setup.classList.add('is-open');
+    });
+    body.classList.add('setup-open');
+  }
+
+  function closeSetup() {
+    if (!el.setup) return;
+    el.setup.classList.remove('is-open');
+    body.classList.remove('setup-open');
+    try {
+      localStorage.setItem(SETUP_KEY, '1');
+    } catch (e) {}
+    setTimeout(function () {
+      el.setup.hidden = true;
+    }, 260);
+  }
+
+  if (el.setup) {
+    var themeOpts = el.setup.querySelectorAll('#setup-theme .opt');
+    for (var ti = 0; ti < themeOpts.length; ti++) {
+      themeOpts[ti].addEventListener('click', function () {
+        themeChoice = this.getAttribute('data-theme');
+        saveTheme();
+        applyTheme();
+        paintSetup();
+      });
+    }
+    var digitOpts = el.setup.querySelectorAll('#setup-digits .opt');
+    for (var di = 0; di < digitOpts.length; di++) {
+      digitOpts[di].addEventListener('click', function () {
+        digitsMode = this.getAttribute('data-digits');
+        saveDigits();
+        applyDigits();
+        renderDoor();
+        renderPath();
+        paintSetup();
+      });
+    }
+    el.setupDone.addEventListener('click', closeSetup);
   }
 
   if (el.digits) {
@@ -936,8 +1019,11 @@
 
   window.addEventListener('hashchange', render);
 
+  applyTheme();
+  applyDigits();
   applyFs();
   render();
+  if (el.setup && !setupSeen()) openSetup();
 
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
