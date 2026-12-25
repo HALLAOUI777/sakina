@@ -32,10 +32,28 @@
 </head>
 <body data-mode="morning">
 
+<div id="setup" class="setup" hidden>
+  <div class="glass-card setup-card" role="dialog" aria-modal="true" aria-label="الإعداد الأول">
+    <p class="setup-title">سكينة</p>
+    <p class="setup-sub">اختر وضعك وأرقامك مرّة واحدة، وتغيّرهما متى شئت من أعلى الباب.</p>
+    <p class="setup-label">الوضع</p>
+    <div id="setup-theme" class="setup-row">
+      <button class="opt" type="button" data-theme="light"><svg class="ic ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg><span>نهار</span></button>
+      <button class="opt" type="button" data-theme="night"><svg class="ic ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 1 1 9.6 4a6.9 6.9 0 0 0 10.4 10.4z"/></svg><span>ليلي</span></button>
+    </div>
+    <p class="setup-label">الأرقام</p>
+    <div id="setup-digits" class="setup-row">
+      <button class="opt" type="button" data-digits="ar">٠١٢</button>
+      <button class="opt" type="button" data-digits="latin">012</button>
+    </div>
+    <button id="setup-done" class="start setup-done" type="button">ابدأ</button>
+  </div>
+</div>
+
 <main id="door" class="screen door">
   <div class="door-switches">
-    <button id="theme" class="switch" type="button" aria-label="تغيير المظهر">تلقائي</button>
-    <button id="digits" class="switch" type="button" dir="ltr" aria-label="شكل الأرقام">٠١٢</button>
+    <button id="theme" class="switch icon-switch" type="button" aria-label="الوضع الليلي"><svg class="ic ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg><svg class="ic ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 1 1 9.6 4a6.9 6.9 0 0 0 10.4 10.4z"/></svg></button>
+    <button id="digits" class="switch digits-switch" type="button" dir="ltr" aria-label="الأرقام العربية"><span class="dg dg-ar">١</span><span class="dg dg-slash">/</span><span class="dg dg-la">1</span></button>
   </div>
   <div class="door-inner">
     <div class="glass-card door-card">
@@ -58,6 +76,23 @@
   <div class="stage">
     <div class="glass-card dhikr-card">
       <p id="dhikr" class="dhikr" tabindex="0"></p>
+    </div>
+  </div>
+  <div id="hadith-block" class="hadith-block" hidden>
+    <button id="hadith-toggle" class="hadith-head" type="button" aria-expanded="false" aria-controls="hadith-panel">
+      <span id="hadith-source" class="hadith-source"></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div id="hadith-panel" class="hadith-panel" hidden>
+      <p id="hadith-line" class="hadith-line"></p>
+      <p id="hadith-grade" class="hadith-grade"></p>
+      <div id="hadith-virtue-wrap" hidden>
+        <p class="hadith-vlabel">الفضل</p>
+        <p id="hadith-virtue" class="hadith-virtue"></p>
+        <p id="hadith-virtue-ref" class="hadith-link" dir="ltr"></p>
+      </div>
+      <p id="hadith-link" class="hadith-link" dir="ltr"></p>
+      <button id="hadith-copy" class="hadith-copy" type="button">انسخ الحديث</button>
     </div>
   </div>
   <div class="ring-wrap">
