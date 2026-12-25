@@ -36,6 +36,7 @@
     <h1 id="door-title" class="door-title">أذكار الصباح</h1>
     <p id="door-count" class="door-count">٠ من ١٢</p>
     <button id="start" class="start" type="button">ابدأ</button>
+    <button id="mode-switch" class="mode-switch" type="button">إلى أذكار المساء</button>
   </div>
   <button id="share-door" class="door-share" type="button">شارك التطبيق</button>
 </main>
@@ -45,6 +46,7 @@
     <button id="to-door" class="quiet" type="button">الباب</button>
     <span id="pos" class="pos"></span>
   </div>
+  <div id="dots" class="dots" aria-hidden="true"></div>
   <div class="stage">
     <p id="dhikr" class="dhikr" tabindex="0"></p>
   </div>
@@ -52,12 +54,26 @@
     <svg class="ring" viewBox="0 0 64 64" aria-hidden="true">
       <circle class="ring-track" cx="32" cy="32" r="27"></circle>
       <circle id="ring-arc" class="ring-arc" cx="32" cy="32" r="27"></circle>
+      <circle id="ring-charge" class="ring-charge" cx="32" cy="32" r="27"></circle>
     </svg>
     <span id="remaining" class="remaining" aria-hidden="true"></span>
   </div>
   <button id="fs-down" class="font-btn" type="button" dir="ltr" aria-label="تصغير الخط">أ−</button>
   <button id="fs-up" class="font-btn" type="button" dir="ltr" aria-label="تكبير الخط">أ+</button>
 </main>
+
+<div id="book" class="book" hidden>
+  <div class="book-page" role="dialog" aria-modal="true" aria-label="صفحة من الكتاب">
+    <p id="book-text" class="book-text"></p>
+    <hr class="rule">
+    <div class="source">
+      <p class="src-line src-main" id="book-chapter"></p>
+      <p class="src-line src-hadith" id="book-ref"></p>
+      <p class="src-line src-link" id="book-link" dir="ltr"></p>
+    </div>
+  </div>
+  <p class="sheet-hint">اضغط خارج الصفحة للعودة</p>
+</div>
 
 <div id="sheet" class="sheet" hidden>
   <div class="paper" role="dialog" aria-modal="true" aria-label="المصدر">
@@ -78,6 +94,7 @@
 </div>
 
 <script src="assets/data.js"></script>
+<script src="assets/duas.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
