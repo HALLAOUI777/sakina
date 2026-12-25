@@ -352,11 +352,26 @@
     }, 280);
   }
 
+  function dismissSheet() {
+    closeSheet();
+    if (location.hash.indexOf('#source') === 0) setHash('path/' + index);
+  }
+
+  /* أي لمسة خارج الورقة تُغلقها. لا نعتمد على click وحده: الإصبع ينزلق قليلاً
+     أثناء اللمسة، فيلغي المتصفح اللمسة ولا يولّد click، فيبدو كأن الضغط لا يستجيب.
+     لذلك نُغلق عند pointerup (الفأرة) وعند touchend (اللمس)، ونتجاهل الورقة نفسها. */
+  function onOutsideTap(e) {
+    if (!sheetOpen) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('.paper')) return;
+    dismissSheet();
+  }
+
+  el.sheet.addEventListener('pointerup', onOutsideTap);
+  el.sheet.addEventListener('touchend', onOutsideTap);
+
   el.sheet.addEventListener('click', function (e) {
-    if (e.target === el.sheet || e.target.classList.contains('sheet-hint')) {
-      closeSheet();
-      if (location.hash.indexOf('#source') === 0) setHash('path/' + index);
-    }
+    if (e.target === el.sheet || e.target.classList.contains('sheet-hint')) dismissSheet();
   });
 
   /* ---------- اللمس ---------- */
