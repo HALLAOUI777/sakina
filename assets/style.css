@@ -1295,3 +1295,9 @@ body[data-theme='night'] .ic-moon {
   color: var(--ink);
   background: var(--glass-top);
 }
+
+.hadith-copy.is-done {
+  color: var(--ink);
+  background: var(--glass-top);
+  border-color: var(--ink-soft);
+}
