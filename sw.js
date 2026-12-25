@@ -1,5 +1,5 @@
 /* سكينة — عمل بلا إنترنت. كل الملفات محليّة، ولا طلبات خارجية. */
-var CACHE = 'sakina-v8';
+var CACHE = 'sakina-v9';
 var ASSETS = [
   './',
   './index.html',
