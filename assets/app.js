@@ -24,7 +24,10 @@
     sheetLink: document.getElementById('sheet-link'),
     virtueWrap: document.getElementById('virtue-wrap'),
     sheetVirtue: document.getElementById('sheet-virtue'),
-    sheetVirtueRef: document.getElementById('sheet-virtue-ref')
+    sheetVirtueRef: document.getElementById('sheet-virtue-ref'),
+    shareDoor: document.getElementById('share-door'),
+    fsDown: document.getElementById('fs-down'),
+    fsUp: document.getElementById('fs-up')
   };
 
   var R = 27;
@@ -51,6 +54,87 @@
 
   var KEY = 'sakina.v1';
   var state = loadState();
+
+  /* حجم الخط: أربع درجات، محفوظة في الجهاز */
+  var FS_KEY = 'sakina.fs';
+  var FS_STEPS = [1, 1.14, 1.28, 1.42];
+  var fsStep = 0;
+  try {
+    var savedFs = parseInt(localStorage.getItem(FS_KEY) || '0', 10);
+    if (!isNaN(savedFs) && savedFs >= 0 && savedFs < FS_STEPS.length) fsStep = savedFs;
+  } catch (e) {}
+
+  function applyFs() {
+    document.documentElement.style.setProperty('--fs', String(FS_STEPS[fsStep]));
+    el.fsDown.disabled = fsStep <= 0;
+    el.fsUp.disabled = fsStep >= FS_STEPS.length - 1;
+    try {
+      localStorage.setItem(FS_KEY, String(fsStep));
+    } catch (e) {}
+  }
+
+  /* مشاركة الرابط: مشاركة النظام، وإلا نسخ إلى الحافظة */
+  var toastEl = null;
+  var toastTimer = null;
+
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      toastEl.setAttribute('role', 'status');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('is-on');
+    }, 1900);
+  }
+
+  function appUrl() {
+    return location.origin + location.pathname;
+  }
+
+  function copyFallback(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? 'تم نسخ الرابط' : 'انسخ الرابط من شريط العنوان');
+    } catch (e) {
+      toast('انسخ الرابط من شريط العنوان');
+    }
+  }
+
+  function shareApp() {
+    var url = appUrl();
+    if (navigator.share) {
+      navigator
+        .share({
+          title: 'سكينة — أذكار الصباح والمساء',
+          text: 'أذكار الصباح والمساء، بلا إعلانات ولا تتبّع، وتعمل بلا إنترنت.',
+          url: url
+        })
+        .catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        toast('تم نسخ الرابط');
+      }, function () {
+        copyFallback(url);
+      });
+      return;
+    }
+    copyFallback(url);
+  }
 
   function loadState() {
     try {
@@ -240,6 +324,7 @@
     if (!el.sheet.hidden && sheetOpen) return;
     el.sheet.hidden = false;
     sheetOpen = true;
+    body.classList.add('sheet-open');
     if (instant) {
       el.sheet.classList.add('is-instant');
       el.sheet.classList.add('is-open');
@@ -256,6 +341,7 @@
   function closeSheet(immediate) {
     if (!sheetOpen && el.sheet.hidden) return;
     sheetOpen = false;
+    body.classList.remove('sheet-open');
     el.sheet.classList.remove('is-open');
     if (immediate) {
       el.sheet.hidden = true;
@@ -283,6 +369,7 @@
 
   el.path.addEventListener('pointerdown', function (e) {
     if (sheetOpen) return;
+    if (e.target.closest && e.target.closest('.font-btn')) return;
     longPressed = false;
     moved = false;
     startX = e.clientX;
@@ -307,6 +394,7 @@
     clearTimeout(pressTimer);
     pressTimer = null;
     if (sheetOpen) return;
+    if (e.target.closest && e.target.closest('.font-btn')) return;
     var dx = e.clientX - startX;
     var dy = e.clientY - startY;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
@@ -358,8 +446,25 @@
 
   el.toDoor.addEventListener('click', goDoor);
 
+  el.shareDoor.addEventListener('click', shareApp);
+
+  el.fsDown.addEventListener('click', function () {
+    if (fsStep > 0) {
+      fsStep -= 1;
+      applyFs();
+    }
+  });
+
+  el.fsUp.addEventListener('click', function () {
+    if (fsStep < FS_STEPS.length - 1) {
+      fsStep += 1;
+      applyFs();
+    }
+  });
+
   window.addEventListener('hashchange', render);
 
+  applyFs();
   render();
 
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
