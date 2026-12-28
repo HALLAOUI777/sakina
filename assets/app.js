@@ -46,6 +46,7 @@
     bookRef: document.getElementById('book-ref'),
     bookLink: document.getElementById('book-link'),
     bookNote: document.getElementById('book-note'),
+    stage: document.querySelector('.stage'),
     setup: document.getElementById('setup'),
     setupDone: document.getElementById('setup-done'),
     hadithBlock: document.getElementById('hadith-block'),
@@ -174,6 +175,7 @@
 
   function applyFs() {
     document.documentElement.style.setProperty('--fs', String(FS_STEPS[fsStep]));
+    if (typeof snapStageLines === 'function') snapStageLines();
     el.fsDown.disabled = fsStep <= 0;
     el.fsUp.disabled = fsStep >= FS_STEPS.length - 1;
     try {
@@ -619,6 +621,32 @@
     }
   }
 
+  /* حين يُفتح التخريج يقصر ارتفاع المسار، فيقع حدّ التمرير في وسط سطر.
+     نضبط ارتفاع المسار على عدد صحيح من الأسطر حين يفيض النص، فيبقى كل سطر كاملاً. */
+  function snapStageLines() {
+    if (!el.stage) return;
+    el.stage.style.removeProperty('height');
+    el.stage.style.removeProperty('flex');
+    if (!hadithOpen) return;
+    if (el.stage.scrollHeight <= el.stage.clientHeight + 1) return;
+    var cs = getComputedStyle(el.stage);
+    var padTop = parseFloat(cs.paddingTop) || 0;
+    var padBottom = parseFloat(cs.paddingBottom) || 0;
+    var lh = parseFloat(getComputedStyle(el.dhikr).lineHeight) || 0;
+    var card = el.dhikr.parentElement;
+    var cardTop = 0;
+    if (card) {
+      var ccs = getComputedStyle(card);
+      cardTop = (parseFloat(ccs.paddingTop) || 0) + (parseFloat(ccs.borderTopWidth) || 0);
+    }
+    var avail = el.stage.clientHeight - padTop - padBottom;
+    if (!lh || avail <= 0) return;
+    var lines = Math.floor((avail - cardTop) / lh);
+    if (lines < 1) return;
+    el.stage.style.flex = '0 0 auto';
+    el.stage.style.height = String(padTop + cardTop + lines * lh + padBottom) + 'px';
+  }
+
   function toggleHadith() {
     if (!el.hadithPanel) return;
     hadithOpen = !hadithOpen;
@@ -626,6 +654,7 @@
     el.hadithToggle.setAttribute('aria-expanded', hadithOpen ? 'true' : 'false');
     el.hadithToggle.classList.toggle('is-open', hadithOpen);
     body.classList.toggle('hadith-open', hadithOpen);
+    snapStageLines();
     try {
       if (navigator.vibrate) navigator.vibrate(8);
     } catch (e) {}
@@ -1064,6 +1093,9 @@
 
   applyTheme();
   applyDigits();
+  window.addEventListener('resize', snapStageLines);
+  window.addEventListener('orientationchange', snapStageLines);
+
   applyFs();
   render();
   if (el.setup && !setupSeen()) openSetup();
