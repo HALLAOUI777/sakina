@@ -1,5 +1,5 @@
 /* سكينة — عمل بلا إنترنت. كل الملفات محليّة، ولا طلبات خارجية. */
-var CACHE = 'sakina-v12';
+var CACHE = 'sakina-v13';
 var ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,6 @@ var ASSETS = [
   './assets/app.js',
   './assets/data.js',
   './assets/duas.js',
-  './assets/fonts/amiri-400-ar.woff2',
   './assets/fonts/amiri-700-ar.woff2',
   './assets/fonts/noto-naskh-400-ar.woff2',
   './manifest.webmanifest',
