@@ -310,11 +310,13 @@ body[data-theme='night'] {
   height: 0;
 }
 
-/* حين يطول النص ويُفتح التخريج، الظلّ أسفل البطاقة يقول إنّها تُمرَّر */
+/* حين يطول النص ويُفتح التخريج، الظلّ أسفل البطاقة يقول إنّها تُمرَّر.
+   التلاشي بارتفاع سطر واحد (يتبع حجم الخط) حتى لا يبقى سطر نصفه مقطوع. */
 body.hadith-open .stage {
   padding-top: 1.05rem;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), rgba(0, 0, 0, 0.04) 100%);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), rgba(0, 0, 0, 0.04) 100%);
+  padding-bottom: 0.6rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 0.55rem), rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 0.55rem), rgba(0, 0, 0, 0) 100%);
 }
 
 .dhikr {
