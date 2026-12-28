@@ -555,6 +555,8 @@
       el.hadithToggle.setAttribute('aria-expanded', 'false');
       el.hadithToggle.classList.remove('is-open');
     }
+    if (typeof snapStageLines === 'function') snapStageLines();
+    if (typeof restoreStageScroll === 'function') restoreStageScroll();
   }
 
   function renderHadith(item) {
@@ -647,6 +649,25 @@
     el.stage.style.height = String(padTop + cardTop + lines * lh + padBottom) + 'px';
   }
 
+  /* موضع التمرير قبل فتح التخريج، لنعيده عند إغلاقه */
+  var stageScrollBefore = null;
+
+  /* حين يفيض النص مع التخريج: نُنزل العرض إلى آخر سطر في الذكر،
+     فلا يبدو المتن مقطوعاً عند سطر في وسطه، ويبقى التلاشي أعلاه
+     دليلاً على أنّ الكلام يبدأ من فوق. */
+  function anchorStageToLastLine() {
+    if (!el.stage) return;
+    if (el.stage.scrollHeight <= el.stage.clientHeight + 1) return;
+    stageScrollBefore = el.stage.scrollTop;
+    el.stage.scrollTop = el.stage.scrollHeight;
+  }
+
+  function restoreStageScroll() {
+    if (!el.stage || stageScrollBefore === null) return;
+    el.stage.scrollTop = stageScrollBefore;
+    stageScrollBefore = null;
+  }
+
   function toggleHadith() {
     if (!el.hadithPanel) return;
     hadithOpen = !hadithOpen;
@@ -655,6 +676,8 @@
     el.hadithToggle.classList.toggle('is-open', hadithOpen);
     body.classList.toggle('hadith-open', hadithOpen);
     snapStageLines();
+    if (hadithOpen) anchorStageToLastLine();
+    else restoreStageScroll();
     try {
       if (navigator.vibrate) navigator.vibrate(8);
     } catch (e) {}
