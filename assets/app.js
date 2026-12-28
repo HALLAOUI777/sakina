@@ -814,11 +814,17 @@
   var moved = false;
   var startX = 0;
   var startY = 0;
+  var pressActive = false;
+  var gestureDone = false;
 
   el.path.addEventListener('pointerdown', function (e) {
+    gestureDone = false;
+    pressActive = false;
     if (sheetOpen || bookOpen) return;
     if (e.target.closest && e.target.closest('.font-btn')) return;
     if (e.target.closest && e.target.closest('.hadith-block')) return;
+    pressActive = true;
+    chargeDone = false;
     el.path.classList.add('is-pressed');
     longPressed = false;
     moved = false;
@@ -842,17 +848,26 @@
     }
   });
 
-  el.path.addEventListener('pointerup', function (e) {
+  /* نهاية اللمسة: من pointerup، أو من touchend حين يلغي المتصفح المؤشّر
+     (الإصبع ينزلق قليلاً فيعتبره المتصفح سحباً للصفحة فيُرسل pointercancel
+     بلا موقع، ثم touchend بالموقع الحقيقي). واحدة فقط تُحسب لكل لمسة. */
+  function finishGesture(x, y, target) {
+    if (gestureDone || !pressActive) return;
+    gestureDone = true;
+    pressActive = false;
     el.path.classList.remove('is-pressed');
     var completed = chargeDone;
     if (ringHold) stopCharge();
     clearTimeout(pressTimer);
     pressTimer = null;
     if (sheetOpen || bookOpen) return;
-    if (e.target.closest && e.target.closest('.font-btn')) return;
+    var hit = function (sel) {
+      return !!(target && target.closest && target.closest(sel));
+    };
+    if (hit('.font-btn')) return;
     if (completed) return;
-    var dx = e.clientX - startX;
-    var dy = e.clientY - startY;
+    var dx = x - startX;
+    var dy = y - startY;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.1) {
       if (dx < 0) go(1);
       else go(-1);
@@ -860,12 +875,21 @@
     }
     if (moved) return;
     /* الزر الوحيد الذي يعدّ هو الحلقة. البطاقة تُظهر التخريج وتخفيه. */
-    if (e.target.closest && e.target.closest('.ring-wrap')) {
+    if (hit('.ring-wrap')) {
       countTap();
       return;
     }
-    if (e.target.closest && e.target.closest('.hadith-block')) return;
+    if (hit('.hadith-block')) return;
     toggleHadith();
+  }
+
+  el.path.addEventListener('pointerup', function (e) {
+    finishGesture(e.clientX, e.clientY, e.target);
+  });
+
+  el.path.addEventListener('touchend', function (e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    if (t) finishGesture(t.clientX, t.clientY, t.target);
   });
 
   el.path.addEventListener('pointercancel', function () {
