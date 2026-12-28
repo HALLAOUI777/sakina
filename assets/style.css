@@ -1,16 +1,6 @@
 @font-face {
   font-family: 'Amiri';
   font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('fonts/amiri-400-ar.woff2') format('woff2');
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF,
-    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
-}
-
-@font-face {
-  font-family: 'Amiri';
-  font-style: normal;
   font-weight: 700;
   font-display: swap;
   src: url('fonts/amiri-700-ar.woff2') format('woff2');
@@ -48,7 +38,7 @@
   --btn: rgba(255, 255, 255, 0.42);
   --btn-line: rgba(255, 255, 255, 0.72);
   --bg: linear-gradient(168deg, #dbe9f6 0%, #e8efec 42%, #f7efdf 100%);
-  --font: 'NotoNaskh', 'Noto Naskh Arabic', 'Amiri', serif;
+  --font: 'NotoNaskh', 'Noto Naskh Arabic', serif;
   --font-display: 'Amiri', 'Noto Naskh Arabic', serif;
 }
 
