@@ -17,14 +17,6 @@
     dhikr: document.getElementById('dhikr'),
     ringArc: document.getElementById('ring-arc'),
     remaining: document.getElementById('remaining'),
-    sheet: document.getElementById('sheet'),
-    sheetText: document.getElementById('sheet-text'),
-    sheetSource: document.getElementById('sheet-source'),
-    sheetRef: document.getElementById('sheet-hadith'),
-    sheetLink: document.getElementById('sheet-link'),
-    virtueWrap: document.getElementById('virtue-wrap'),
-    sheetVirtue: document.getElementById('sheet-virtue'),
-    sheetVirtueRef: document.getElementById('sheet-virtue-ref'),
     shareDoor: document.getElementById('share-door'),
     fsDown: document.getElementById('fs-down'),
     fsUp: document.getElementById('fs-up'),
@@ -279,9 +271,7 @@
   }
 
   var index = 0;
-  var sheetOpen = false;
   var advanceTimer = null;
-  var firstRender = true;
 
   /* ---------- التنقل ---------- */
 
@@ -290,7 +280,7 @@
     var parts = h.split('/');
     var items = list();
     if (parts[0] === 'end') return 'end';
-    if (parts[0] === 'path' || parts[0] === 'source') {
+    if (parts[0] === 'path') {
       var n = parseInt(parts[1], 10);
       index = isNaN(n) ? 0 : Math.min(Math.max(n, 0), Math.max(items.length - 1, 0));
       return parts[0];
@@ -309,7 +299,6 @@
   function render() {
     var name = route();
     if (name === 'door') {
-      closeSheet(true);
       el.door.hidden = false;
       el.path.hidden = true;
       el.end.hidden = true;
@@ -318,7 +307,6 @@
       return;
     }
     if (name === 'end') {
-      closeSheet(true);
       closeBook();
       releaseWakeLock();
       el.door.hidden = true;
@@ -333,9 +321,6 @@
     el.path.hidden = false;
     requestWakeLock();
     renderPath();
-    if (name === 'source') openSheet(firstRender);
-    else closeSheet(true);
-    firstRender = false;
   }
 
   /* آخر موضع فيه عمل: أوّل ذكر لم يكتمل */
@@ -378,7 +363,6 @@
 
   function showEnd() {
     closeBook();
-    closeSheet(true);
     releaseWakeLock();
     setHash('end');
     el.door.hidden = true;
@@ -432,7 +416,6 @@
       history.replaceState(null, '', location.pathname + '?' + q.toString() + '#door');
     } catch (e) {}
     el.book.hidden = true;
-    closeSheet(true);
     index = 0;
     render();
   }
@@ -496,7 +479,6 @@
     el.door.hidden = false;
     el.path.hidden = true;
     el.end.hidden = true;
-    closeSheet(true);
     renderDoor();
   }
 
@@ -683,89 +665,6 @@
     } catch (e) {}
   }
 
-  /* ---------- ورقة المصدر ---------- */
-
-  var ignoreOutside = false;
-
-  function openSheet(instant) {
-    var items = list();
-    var item = items[index];
-    if (!item) return;
-    var text = textOf(item);
-    el.sheetText.textContent = text;
-    el.sheetText.classList.toggle('long', text.length > 250);
-    var h = item.hadith;
-    el.sheetSource.textContent = '«حصن المسلم» — البند ' + ar(item.n);
-    el.sheetRef.textContent = h ? 'الحديث: ' + h.book + ' ' + ar(h.num) + ' — ' + h.grade : '';
-    el.sheetRef.hidden = !h;
-    el.sheetLink.textContent = item.url.replace('https://', '') + (h ? ' · ' + h.url.replace('https://', '') : '');
-    if (item.virtue) {
-      el.virtueWrap.hidden = false;
-      el.sheetVirtue.textContent = item.virtue.text;
-      el.sheetVirtueRef.textContent = item.virtue.ref + ' · ' + item.virtue.url.replace('https://', '');
-    } else {
-      el.virtueWrap.hidden = true;
-    }
-    if (!el.sheet.hidden && sheetOpen) return;
-    el.sheet.hidden = false;
-    sheetOpen = true;
-    /* اللمسة التي فتحت الورقة قد تنتهي على الورقة نفسها؛ لا نعدّها ضغطة إغلاق */
-    ignoreOutside = true;
-    body.classList.add('sheet-open');
-    if (instant) {
-      el.sheet.classList.add('is-instant');
-      el.sheet.classList.add('is-open');
-      requestAnimationFrame(function () {
-        el.sheet.classList.remove('is-instant');
-      });
-      return;
-    }
-    requestAnimationFrame(function () {
-      el.sheet.classList.add('is-open');
-    });
-  }
-
-  function closeSheet(immediate) {
-    if (!sheetOpen && el.sheet.hidden) return;
-    sheetOpen = false;
-    body.classList.remove('sheet-open');
-    el.sheet.classList.remove('is-open');
-    if (immediate) {
-      el.sheet.hidden = true;
-      return;
-    }
-    setTimeout(function () {
-      if (!sheetOpen) el.sheet.hidden = true;
-    }, 280);
-  }
-
-  function dismissSheet() {
-    closeSheet();
-    if (location.hash.indexOf('#source') === 0) setHash('path/' + index);
-  }
-
-  /* أي لمسة خارج الورقة تُغلقها. لا نعتمد على click وحده: الإصبع ينزلق قليلاً
-     أثناء اللمسة، فيلغي المتصفح اللمسة ولا يولّد click، فيبدو كأن الضغط لا يستجيب.
-     لذلك نُغلق عند pointerup (الفأرة) وعند touchend (اللمس)، ونتجاهل الورقة نفسها. */
-  function onOutsideTap(e) {
-    if (!sheetOpen || ignoreOutside) return;
-    var t = e.target;
-    if (t && t.closest && t.closest('.paper')) return;
-    dismissSheet();
-  }
-
-  /* أوّل ضغطة جديدة على الورقة تُلغي استثناء اللمسة التي فتحتها */
-  el.sheet.addEventListener('pointerdown', function () {
-    ignoreOutside = false;
-  });
-  el.sheet.addEventListener('touchstart', function () {
-    ignoreOutside = false;
-  });
-
-  el.sheet.addEventListener('pointerup', onOutsideTap);
-  el.sheet.addEventListener('touchend', onOutsideTap);
-  el.sheet.addEventListener('click', onOutsideTap);
-
   /* ---------- بطاقة الكتاب: ضغط طويل على العدّاد ---------- */
 
   var bookOpen = false;
@@ -872,7 +771,7 @@
   el.path.addEventListener('pointerdown', function (e) {
     gestureDone = false;
     pressActive = false;
-    if (sheetOpen || bookOpen) return;
+    if (bookOpen) return;
     if (e.target.closest && e.target.closest('.font-btn')) return;
     if (e.target.closest && e.target.closest('.hadith-block')) return;
     pressActive = true;
@@ -912,7 +811,7 @@
     if (ringHold) stopCharge();
     clearTimeout(pressTimer);
     pressTimer = null;
-    if (sheetOpen || bookOpen) return;
+    if (bookOpen) return;
     var hit = function (sel) {
       return !!(target && target.closest && target.closest(sel));
     };
@@ -956,13 +855,7 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      if (sheetOpen) {
-        closeSheet();
-        if (location.hash.indexOf('#source') === 0) setHash('path/' + index);
-      }
-      return;
-    }
+    if (e.key === 'Escape') return;
     if (el.path.hidden) return;
     if (e.key === 'ArrowLeft') go(1);
     else if (e.key === 'ArrowRight') go(-1);
